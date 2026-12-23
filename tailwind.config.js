@@ -24,7 +24,7 @@ module.exports = {
         },
         muted: {
           DEFAULT: '#8A8A8A',
-          dark: '#5C5C5C',
+          dark: '#3F3F3F',
         },
       },
       fontFamily: {

@@ -54,104 +54,239 @@ export const WORK_CATEGORIES = [
 ];
 
 export const WORK_CASE_CARDS = [
-  {
-    id: 'saas-direction',
-    projectType: 'Custom SaaS Product',
-    title: 'From idea to scalable product direction',
+{
+    id: 'cic',
+    projectType: 'Digital Communications + Brand Support',
+    previewProjectType: 'Brand Support',
+    title: 'Credit Institute of Canada — Est. 1928',
     challenge:
-      'The business needed to turn an idea into a clear, structured, and buildable digital product.',
+      'CIC needed consistent communication and branded visual support for programs, newsletters, events, conferences, and member engagement.',
     created:
-      'Product concept, feature structure, user flows, technical direction, and development roadmap.',
-    value: 'The idea became clearer, easier to plan, and ready for structured execution.',
+      'DSYNZ manages CIC’s digital and social media communication, especially LinkedIn, along with newsletters, email communications, program logos, conference logos, brochures, and branded graphic assets.',
+    value:
+      'CIC gained a clearer and more consistent digital presence across social, email, member, and event communication channels.',
+    services: [
+      'Digital Communications',
+      'Social Media Management',
+      'Newsletter Communications',
+      'Branding & Identity',
+      'Graphic Design',
+      'Event Communication',
+    ],
+    tags: ['brand-revamps'],
+    visual: 'deep',
+    screenshot: 'assets/images/work/cic_1.webp',
+    screenshots: [
+      { src: 'assets/images/work/cic_2.webp', alt: 'Credit Institute of Canada — social and digital communications' },
+      { src: 'assets/images/work/cic_3.webp', alt: 'Credit Institute of Canada — newsletter and email communications' },
+      { src: 'assets/images/work/cic_4.webp', alt: 'Credit Institute of Canada — program and conference branding' },
+      { src: 'assets/images/work/cic_5.webp', alt: 'Credit Institute of Canada — branded graphic assets' },
+    ],
+  },
+{
+    id: 'nfc-events',
+    projectType: 'Event Technology Platform',
+    previewProjectType: 'Event Tech',
+    title: 'NFC Events — Team building and event gamification platform',
+    challenge:
+      'The client needed a flexible system to manage corporate team-building events, games, teams, tasks, scoring, and leaderboards without depending on manual tracking or disconnected tools.',
+    created:
+      'A desktop app and web app that can run locally or on the cloud, with NFC wristband management for teams, task and game assignment, scoring, leaderboards, and event flow control.',
+    value:
+      'The platform helps event teams run interactive corporate games and team-building activities with better control, faster tracking, live scoring, and a more engaging participant experience.',
     services: [
       'Product & Service Conceptualization',
       'Web Application Development',
+      'Desktop Application Development',
+      'Event Technology',
+      'NFC Integration',
+    ],
+    tags: ['platforms', 'systems'],
+    visual: 'indigo',
+    screenshot: 'assets/images/work/nfc_events_1.webp',
+    screenshots: [
+      { src: 'assets/images/work/nfc_events_2.webp', alt: 'NFC Events — NFC wristband and team management' },
+      { src: 'assets/images/work/nfc_events_3.webp', alt: 'NFC Events — event dashboard' },
+      { src: 'assets/images/work/nfc_events_4.webp', alt: 'NFC Events — task and game assignment' },
+      { src: 'assets/images/work/nfc_events_5.webp', alt: 'NFC Events — team scoring' },
+      { src: 'assets/images/work/nfc_events_6.webp', alt: 'NFC Events — leaderboards' },
+      { src: 'assets/images/work/nfc_events_7.webp', alt: 'NFC Events — live event flow control' },
+      { src: 'assets/images/work/nfc_events_8.webp', alt: 'NFC Events — event overview and reporting' },
+    ],
+  },
+{
+    id: 'carrierboy',
+    projectType: 'Business Model + Digital Platform',
+    previewProjectType: 'Business Model',
+    title: 'CorierBoy — Courier franchise and delivery management platform',
+    challenge:
+      'CorierBoy needed a clear business model, market direction, franchise structure, and digital system to manage courier operations across users, staff, admin teams, and franchise partners.',
+    created:
+      'DSYNZ helped create the business plan, market study, franchise model, product concept, website, and mobile app ecosystem. The platform was designed to manage the full courier and delivery flow through one connected system.',
+    value:
+      'CorierBoy gained a structured business direction and a scalable digital platform concept built around franchise operations, delivery management, user experience, and long-term growth.',
+    services: [
+      'Business Strategy & Consulting',
+      'Product & Service Conceptualization',
+      'Market Study',
+      'Franchise Model Planning',
+      'Website Design & Development',
+      'Mobile App Development',
+    ],
+    tags: ['platforms', 'mobile-apps', 'product-concepts'],
+    visual: 'plum',
+    screenshot: 'assets/images/work/corierboy_1.webp',
+    screenshots: [
+      {
+        src: 'assets/images/work/corierboy_2.webp',
+        alt: 'CorierBoy — franchise and delivery platform',
+      },
+      {
+        src: 'assets/images/work/corierboy_3.webp',
+        alt: 'CorierBoy — courier operations management',
+      },
+      {
+        src: 'assets/images/work/corierboy_4.webp',
+        alt: 'CorierBoy — website and mobile app ecosystem',
+      },
+    ],
+  },
+{
+    id: 'elite-vms',
+    projectType: 'Certification & Verification Management System',
+    previewProjectType: 'Certification System',
+    title: 'Elite VMS — Certificate issuance and verification platform',
+    challenge:
+      'Elite International needed a faster and more reliable way to issue, manage, and verify certificates for equipment inspections, operator training, and staff certifications.',
+    created:
+      'A web application that manages certificate issuance, records, certificate types, verification data, and QR-code based certificate validation for customers and prospects.',
+    value:
+      'Elite VMS helps reduce manual work, save time and resources, improve certificate management, and make certification verification easier through instant QR-code scanning.',
+    services: [
+      'Web Application Development',
+      'Product & Service Conceptualization',
+      'Business Process Automation',
+      'QR Code Verification',
+      'Dashboard & Reporting',
+    ],
+    tags: ['platforms', 'automation'],
+    visual: 'indigo',
+    screenshot: 'assets/images/work/elite_vms_1.webp',
+    screenshots: [
+      {
+        src: 'assets/images/work/elite_vms_2.webp',
+        alt: 'Elite VMS — certificate dashboard',
+      },
+      {
+        src: 'assets/images/work/elite_vms_3.webp',
+        alt: 'Elite VMS — certificate issuance and records',
+      },
+      {
+        src: 'assets/images/work/elite_vms_4.webp',
+        alt: 'Elite VMS — certificate types and verification',
+      },
+      {
+        src: 'assets/images/work/elite_vms_5.webp',
+        alt: 'Elite VMS — QR-code validation and reporting',
+      },
+    ],
+  },
+{
+    id: 'biztripz',
+    projectType: 'Custom SaaS Product',
+    previewProjectType: 'SaaS Platform',
+    title: 'BizTripz — Corporate travel management platform',
+    challenge:
+      'Corporate travel can become difficult to control when requests, approvals, traveller data, policies, and reporting are spread across manual or disconnected processes.',
+    created:
+      'A structured corporate travel management platform for trip requests, approval workflows, traveller profiles, booking coordination, policy visibility, and reporting.',
+    value:
+      'The platform helps businesses manage employee travel with better clarity, control, visibility, and operational efficiency.',
+    services: [
+      'Web Application Development',
+      'Product & Service Conceptualization',
       'Business Strategy & Consulting',
     ],
     tags: ['platforms', 'product-concepts'],
     visual: 'violet',
-    screenshot: null,
-    screenshots: [],
+    screenshot: 'assets/images/work/biztripz_1.webp',
+    screenshots: [
+      {
+        src: 'assets/images/work/biztripz_2.webp',
+        alt: 'BizTripz — trip management interface',
+      },
+      {
+        src: 'assets/images/work/biztripz_3.webp',
+        alt: 'BizTripz — approvals and compliance workflow',
+      },
+      {
+        src: 'assets/images/work/biztripz_4.webp',
+        alt: 'BizTripz — reporting and analytics',
+      },
+    ],
   },
-  {
-    id: 'business-portal',
-    projectType: 'Business Portal',
-    title: 'A centralized system for better business control',
+{
+    id: 'learnomanage',
+    projectType: 'Internal LMS Deployment Platform',
+    previewProjectType: 'Learning Platform',
+    title: 'LearnoManage — Client-specific LMS deployment tool',
     challenge:
-      'The business needed a more organized way to manage users, records, processes, or service activity.',
+      'The client needed a reusable web-based LMS that could be configured and deployed for different talent development programmes based on each client\'s requirements.',
     created:
-      'A custom portal with admin controls, user access, dashboards, workflow features, and reporting structure.',
-    value: 'Important business activity became easier to manage, track, and improve.',
-    services: ['Web Application Development', 'Business Automation', 'Data Dashboards & Reporting'],
-    tags: ['platforms', 'automation'],
-    visual: 'indigo',
-    screenshot: null,
-    screenshots: [],
-  },
-  {
-    id: 'brand-revamp',
-    projectType: 'Brand + Website Revamp',
-    title: 'A clearer digital presence for a growing business',
-    challenge:
-      'The existing website did not communicate the value, credibility, or direction of the business clearly.',
-    created:
-      'Improved website structure, clearer messaging, modern UI direction, responsive development, and launch support.',
+      'A custom LMS with programme setup, modules, assessments, quizzes, session attendance, coaching, feedback, progress tracking, IDP journeys, capstone projects, portfolios, and reporting views.',
     value:
-      'The business gained a stronger digital presence and clearer communication with potential customers.',
-    services: ['Website Design & Development', 'Branding & Identity', 'Business Strategy & Consulting'],
-    tags: ['websites', 'brand-revamps'],
-    visual: 'plum',
-    screenshot: null,
-    screenshots: [],
-  },
-  {
-    id: 'workflow-tool',
-    projectType: 'Internal Workflow Tool',
-    title: 'Reducing manual work through purposeful systems',
-    challenge: 'The business was depending on manual processes, repeated tasks, or disconnected tools.',
-    created:
-      'A custom workflow tool designed to organize activity, reduce repetition, and improve visibility.',
-    value: 'The team gained a simpler and more reliable way to manage daily work.',
-    services: ['Web Application Development', 'Business Automation', 'Data Dashboards & Reporting'],
-    tags: ['automation', 'platforms'],
-    visual: 'deep',
-    screenshot: null,
-    screenshots: [],
-  },
-  {
-    id: 'mobile-experience',
-    projectType: 'Mobile App',
-    title: 'A mobile experience built around real users',
-    challenge:
-      'The business needed a mobile-first experience for customers, teams, services, bookings, or operations.',
-    created:
-      'Mobile app structure, user experience direction, app development, API integration, testing, and deployment support.',
-    value: 'The business gained a more accessible and practical digital channel for users.',
-    services: ['Mobile App Development', 'UI/UX Design', 'Web Application Development'],
-    tags: ['mobile-apps'],
+      'LearnoManage helps the company deliver structured, client-specific learning programmes while managing learners, tracking progress, and measuring development from one platform.',
+    services: [
+      'Product & Service Conceptualization',
+      'Web Application Development',
+      'UI/UX Design',
+      'Learning Management System',
+      'Assessment & Reporting',
+    ],
+    tags: ['platforms', 'product-concepts'],
     visual: 'violet',
-    screenshot: null,
-    screenshots: [],
+    screenshot: 'assets/images/work/learnomanage_1.webp',
+    screenshots: [
+      { src: 'assets/images/work/learnomanage_2.webp', alt: 'LearnoManage — programme setup' },
+      { src: 'assets/images/work/learnomanage_3.webp', alt: 'LearnoManage — learner dashboard' },
+      { src: 'assets/images/work/learnomanage_4.webp', alt: 'LearnoManage — progress tracking' },
+      { src: 'assets/images/work/learnomanage_5.webp', alt: 'LearnoManage — assessments and modules' },
+      { src: 'assets/images/work/learnomanage_6.webp', alt: 'LearnoManage — admin and reporting' },
+    ],
   },
-  {
-    id: 'ai-tool',
-    projectType: 'AI-Enabled Tool',
-    title: 'Practical AI to improve guidance and interaction',
+{
+    id: 'travexl',
+    projectType: 'Travel SaaS Platform',
+    previewProjectType: 'Travel Ops',
+    title: 'Travexl — Website and booking platform for travel companies',
     challenge:
-      'The business needed a smarter way to guide users, answer questions, recommend options, or simplify interaction.',
+      'Travel companies need an easier way to create their own booking websites, manage travel services, and sell products online without building everything from scratch.',
     created:
-      'AI chatbot or integration concept, guided conversation flow, data source planning, and implementation direction.',
+      'A web and mobile SaaS platform that lets travel companies build their own travel website, add services and products, manage pages through a CMS, control inventory, and allow users to select and book travel services.',
     value:
-      'Users gained faster guidance while the business improved support, discovery, or interaction.',
-    services: ['AI Chatbot & Integration', 'Product & Service Conceptualization', 'Web Application Development'],
-    tags: ['ai', 'product-concepts'],
-    visual: 'indigo',
-    screenshot: null,
-    screenshots: [],
+      'Travexl gives travel companies a scalable digital storefront and backend system to manage services, bookings, content, and operations from one platform.',
+    services: [
+      'Product & Service Conceptualization',
+      'Web Application Development',
+      'Mobile App Development',
+      'Business Strategy & Consulting',
+    ],
+    tags: ['platforms', 'product-concepts', 'mobile-apps'],
+    visual: 'plum',
+    screenshot: 'assets/images/work/travexl_1.webp',
+    screenshots: [
+      { src: 'assets/images/work/travexl_2.webp', alt: 'Travexl — travel company website builder' },
+      { src: 'assets/images/work/travexl_3.webp', alt: 'Travexl — service and product management' },
+      { src: 'assets/images/work/travexl_4.webp', alt: 'Travexl — booking and CMS dashboard' },
+      { src: 'assets/images/work/travexl_5.webp', alt: 'Travexl — inventory and operations overview' },
+    ],
   },
 ];
 
-/** Set `screenshot` to a single image path, or add paths to `screenshots[]` per card. */
+/**
+ * Per work card: set `screenshot` (cover image) and add more paths/objects to `screenshots[]`.
+ * Images live under assets/images/work/ as workname_1.webp, workname_2.webp, etc.
+ */
 
 export const WORK_FORMAT_CARDS = [
   {

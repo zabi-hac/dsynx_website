@@ -4,26 +4,32 @@
 
 export const ABOUT_DIFFERENCE_CARDS = [
   {
+    icon: 'eye',
     title: 'Business clarity before technology',
     text: 'We first understand the business, the goal, and the problem. Technology comes after clarity.',
   },
   {
+    icon: 'chart',
     title: 'Strategy before execution',
     text: 'We do not rush into building. We define what should be built and why.',
   },
   {
+    icon: 'layers',
     title: 'Product thinking',
     text: 'We look at ideas, users, features, flows, and business value before turning them into digital products or systems.',
   },
   {
+    icon: 'zap',
     title: 'Purposeful technology',
     text: 'Every solution should solve a real problem, improve something meaningful, or support growth.',
   },
   {
+    icon: 'sparkle',
     title: 'Practical innovation',
     text: 'We prefer useful, scalable, realistic solutions over unnecessary complexity.',
   },
   {
+    icon: 'refresh',
     title: 'Growth partnership',
     text: 'We aim to support clients beyond launch through improvement, refinement, and long-term value creation.',
   },
@@ -117,10 +123,19 @@ export const ABOUT_CLIENT_TYPES = [
   'Teams that need clarity before building',
 ];
 
+export const ABOUT_HERO_PHRASES = [
+  { phrase: 'Clarity before technology', icon: 'eye' },
+  { phrase: 'Strategy before execution', icon: 'chart' },
+  { phrase: 'Product thinking', icon: 'layers' },
+  { phrase: 'Purposeful technology', icon: 'code' },
+  { phrase: 'Practical innovation', icon: 'zap' },
+  { phrase: 'Growth partnership', icon: 'rocket' },
+];
+
 export const ABOUT_TIMELINE = [
-  { year: '2011', label: 'Founded', detail: 'Design and development with purpose' },
-  { year: 'Growth', label: 'Evolved', detail: 'From delivery to strategy-led partnership' },
-  { year: 'Today', label: 'Now', detail: 'Products, platforms, and purposeful systems' },
+  { year: '2011', label: 'Founded', detail: 'Design and development with purpose', icon: 'layers' },
+  { year: 'Growth', label: 'Evolved', detail: 'From delivery to strategy-led partnership', icon: 'chart' },
+  { year: 'Today', label: 'Now', detail: 'Products, platforms, and purposeful systems', icon: 'rocket' },
 ];
 
 export const ABOUT_GROWTH_LOOP = 'Assess → Blueprint → Create → Deploy → Evaluate → Fix → Grow';

@@ -1,35 +1,82 @@
 /**
  * DSYNZ — Work page (projects.html)
  */
-import { BRAND } from './brand.js';
 import { svgIcon } from './components.js';
 import {
-  WORK_CATEGORIES,
   WORK_CASE_CARDS,
   WORK_FORMAT_CARDS,
   WORK_PROOF_CARDS,
-  WORK_FILTERS,
-  WORK_DIFFERENCE_CARDS,
-  WORK_GROWTH_LOOP,
 } from './work-content.js';
+import { fetchPublishedWebsite } from './website-api.js';
+import { MORE_WORK_MOSAIC } from './work-more-images.js';
 
-function renderServiceTags(services) {
-  return `<ul class="work-case-services">${services.map((s) => `<li>${s}</li>`).join('')}</ul>`;
+function escapeHtml(value = '') {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
-function renderCaseScreenshots(card) {
-  const images = [
+function renderServiceTags(services) {
+  return `<ul class="work-case-services">${services
+    .map((s) => `<li>${escapeHtml(s)}</li>`)
+    .join('')}</ul>`;
+}
+
+function getCaseImages(card) {
+  const raw = [
     ...(card.screenshot ? [card.screenshot] : []),
     ...(Array.isArray(card.screenshots) ? card.screenshots.filter(Boolean) : []),
   ];
 
+  return raw.map((item, index) => {
+    if (typeof item === 'string') {
+      return { src: item, alt: `${card.title} — screenshot ${index + 1}` };
+    }
+    return {
+      src: item.src,
+      alt: item.alt || `${card.title} — screenshot ${index + 1}`,
+    };
+  });
+}
+
+function renderCaseScreenshots(card) {
+  const images = getCaseImages(card);
+
   if (images.length) {
-    return images
-      .map(
-        (src, i) =>
-          `<img src="${src}" alt="${card.title} — screenshot ${i + 1}" class="work-case-screenshot-img" loading="lazy" decoding="async" />`
-      )
-      .join('');
+    const countLabel = images.length === 1 ? 'View screenshot' : `View ${images.length} screenshots`;
+    const slides =
+      images.length >= 2
+        ? `<span class="work-case-preview-frame" data-work-case-preview data-active-index="0"><span class="work-case-preview-track">${images
+            .map(
+              (img, i) =>
+                `<span class="work-case-preview-slide"><img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" class="work-case-screenshot-img" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async" /></span>`
+            )
+            .join('')}</span><span class="work-case-preview-dots" aria-hidden="true">${images
+            .map((_, i) => `<span class="work-case-preview-dot${i === 0 ? ' is-active' : ''}"></span>`)
+            .join('')}</span></span>`
+        : `<img src="${escapeHtml(images[0].src)}" alt="${escapeHtml(images[0].alt)}" class="work-case-screenshot-img" loading="eager" decoding="async" />`;
+
+    return `
+      <button
+        type="button"
+        class="work-case-gallery-trigger"
+        data-work-gallery-open="${escapeHtml(card.id)}"
+        data-work-gallery-index="0"
+        aria-label="${escapeHtml(`${countLabel} for ${card.title}`)}"
+      >
+        ${slides}
+        <span class="work-case-gallery-overlay" aria-hidden="true">
+          <span class="work-case-gallery-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5H18M7.5 3H18A1.5 1.5 0 0 1 19.5 4.5V15M10.5 13.5 12.75 11.25 15.75 15M15 10.5h.008v.008H15V10.5Z"/>
+            </svg>
+          </span>
+          <span class="work-case-gallery-label">${escapeHtml(countLabel)}</span>
+        </span>
+      </button>
+    `;
   }
 
   return `
@@ -42,50 +89,86 @@ function renderCaseScreenshots(card) {
 }
 
 function renderCaseCard(card, index) {
-  const tags = card.tags.join(' ');
+  const tags = (card.tags || []).join(' ');
+  const visual = card.visual || 'deep';
   return `
     <article
-      class="work-case-card reveal"
+      class="work-case-card reveal is-visible"
       data-stagger="${index % 2}"
       data-work-case-card
-      data-work-tags="${tags}"
+      data-work-tags="${escapeHtml(tags)}"
       role="listitem"
     >
       <div class="work-case-layout">
         <div class="work-case-body">
-          <p class="work-case-type">${card.projectType}</p>
-          <h3 class="work-case-title">${card.title}</h3>
+          <p class="work-case-type">${escapeHtml(card.projectType)}</p>
+          <h3 class="work-case-title">${escapeHtml(card.title)}</h3>
           <dl class="work-case-details">
             <div class="work-case-detail">
               <dt>Challenge</dt>
-              <dd>${card.challenge}</dd>
+              <dd>${escapeHtml(card.challenge)}</dd>
             </div>
             <div class="work-case-detail">
               <dt>What we created</dt>
-              <dd>${card.created}</dd>
+              <dd>${escapeHtml(card.created)}</dd>
             </div>
             <div class="work-case-detail work-case-detail--value">
               <dt>Business value</dt>
-              <dd>${card.value}</dd>
+              <dd>${escapeHtml(card.value)}</dd>
             </div>
           </dl>
           <div class="work-case-services-wrap">
             <p class="work-case-services-label">Services</p>
-            ${renderServiceTags(card.services)}
+            ${renderServiceTags(card.services || [])}
           </div>
         </div>
         <aside
-          class="work-case-media work-case-media--${card.visual}"
+          class="work-case-media work-case-media--${escapeHtml(visual)}"
           data-work-screenshots
-          aria-label="${card.title} project screenshots"
+          data-work-id="${escapeHtml(card.id)}"
+          aria-label="${escapeHtml(`${card.title} project screenshots`)}"
         >
-          <div class="work-case-media-inner">
+          <div class="work-case-media-inner${getCaseImages(card).length ? ' has-screenshot' : ''}">
             ${renderCaseScreenshots(card)}
           </div>
         </aside>
       </div>
     </article>
   `;
+}
+
+function renderCaseGridMessage(message) {
+  return `<p class="work-case-grid-status" role="status">${escapeHtml(message)}</p>`;
+}
+
+/** Hydrate work cases + explore mosaic from the DSYNZ portal CMS. */
+export async function mountWorkContent() {
+  const grid = document.getElementById('work-case-studies');
+  let cases = WORK_CASE_CARDS;
+  let mosaic = MORE_WORK_MOSAIC;
+  let testimonials = null;
+
+  if (grid) {
+    grid.setAttribute('aria-busy', 'true');
+  }
+
+  try {
+    const remote = await fetchPublishedWebsite();
+    if (remote.work.length) cases = remote.work;
+    if (remote.workImages.length) mosaic = remote.workImages;
+    if (remote.testimonials.length) testimonials = remote.testimonials;
+  } catch (err) {
+    console.warn('[DSYNZ] Portal work unavailable, using local content', err);
+  }
+
+  if (grid) {
+    grid.innerHTML = cases.length
+      ? cases.map(renderCaseCard).join('')
+      : renderCaseGridMessage('Featured work will appear here as projects are published.');
+    grid.removeAttribute('aria-busy');
+  }
+
+  return { cases, mosaic, testimonials };
 }
 
 export function renderWorkHero() {
@@ -99,17 +182,16 @@ export function renderWorkHero() {
         <div class="grid-12 page-hero-grid items-center">
           <div class="col-12 lg:col-7">
             <p class="eyebrow reveal">Work</p>
-            <h1 id="page-hero-title" class="heading-display mt-6 text-balance reveal">Purposeful solutions built for real business needs.</h1>
+            <h1 id="page-hero-title" class="heading-display mt-6 text-balance reveal">Solutions shaped around real business problems.</h1>
             <p class="text-lead mt-8 max-w-2xl text-muted reveal">Our work spans websites, platforms, portals, business systems, product concepts, and digital solutions created to help businesses grow with clarity, confidence, and purpose.</p>
             <div class="page-hero-actions mt-10 flex flex-wrap gap-4 reveal">
               <a href="contact.html" class="btn-primary btn-magnetic" data-magnetic>Start with Clarity</a>
               <a href="services.html" class="btn-secondary btn-magnetic" data-magnetic>Explore What We Do</a>
             </div>
-            <p class="mt-8 font-mono text-xs uppercase tracking-[0.18em] text-muted reveal">${BRAND.credibility}</p>
           </div>
           <aside class="col-12 lg:col-5 hero-visual-col page-hero-visual-col page-hero-work-visual-col" aria-hidden="true">
             <div class="hero-globe-wrap page-hero-work-visual-wrap" data-hero-visual>
-              <div class="work-visual page-hero-work-visual" data-work-visual></div>
+              <div class="work-visual page-hero-work-visual work-hero-stack-mount" data-work-hero-stack></div>
               <div class="hero-globe-glow" aria-hidden="true"></div>
             </div>
           </aside>
@@ -120,15 +202,6 @@ export function renderWorkHero() {
 }
 
 export function renderWorkPage() {
-  const categoryCards = WORK_CATEGORIES.map(
-    (cat, i) => `
-    <article class="work-category-card reveal" data-stagger="${i % 4}" role="listitem">
-      <span class="work-category-icon" aria-hidden="true">${svgIcon(cat.icon, 'work-category-icon-svg')}</span>
-      <h3 class="work-category-title">${cat.title}</h3>
-      <p class="work-category-text">${cat.text}</p>
-    </article>`
-  ).join('');
-
   const caseCards = WORK_CASE_CARDS.map(renderCaseCard).join('');
 
   const formatCards = WORK_FORMAT_CARDS.map(
@@ -148,60 +221,25 @@ export function renderWorkPage() {
     </article>`
   ).join('');
 
-  const filterButtons = WORK_FILTERS.map(
-    (f, i) =>
-      `<button type="button" class="work-filter-btn${i === 0 ? ' is-active' : ''}" data-work-filter="${f.id}">${f.label}</button>`
-  ).join('');
-
-  const differenceCards = WORK_DIFFERENCE_CARDS.map(
-    (card, i) => `
-    <article class="work-difference-card reveal" data-stagger="${i % 3}" role="listitem">
-      <h3 class="work-difference-title">${card.title}</h3>
-      <p class="work-difference-text">${card.text}</p>
-    </article>`
-  ).join('');
 
   return `
-    <section class="section-editorial work-intro" aria-labelledby="work-intro-heading" data-section>
+    <section id="work-featured" class="section-editorial" aria-label="Featured work examples" data-section>
       <div class="container-wide">
-        <div class="grid-12 editorial-split">
-          <div class="col-12 lg:col-5 reveal">
-            <h2 id="work-intro-heading" class="heading-section text-balance">More than a portfolio. Proof of purposeful creation.</h2>
-          </div>
-          <div class="col-12 lg:col-6 lg:col-start-7 space-y-6 reveal">
-            <p class="text-lead text-muted">At DSYNZ, work is not judged only by how it looks. It is judged by what it helps the business achieve.</p>
-            <p class="text-lead">Every project should solve a real problem, improve clarity, support growth, or create long-term value.</p>
-            <p class="text-lead text-muted">That is why we look at each project through strategy, product thinking, design, technology, and business impact.</p>
-            <blockquote class="positioning-highlight">
-              <p>We do not build digital assets just to launch them. We build them to create value.</p>
-            </blockquote>
-          </div>
-        </div>
+        <div class="work-case-grid reveal" id="work-case-studies" role="list">${caseCards}</div>
       </div>
     </section>
 
-    <section id="work-categories" class="section-editorial bg-elevated" aria-labelledby="work-categories-heading" data-section>
-      <div class="container-wide">
-        <div class="max-w-3xl reveal">
-          <h2 id="work-categories-heading" class="heading-section text-balance">Types of work we create.</h2>
-          <p class="mt-6 text-lead text-muted">Our projects take different forms depending on the business problem, growth goal, and client stage.</p>
+    <section id="work-explore" class="section-editorial bg-elevated work-explore-section" aria-labelledby="work-explore-heading" data-section>
+      <div class="container-wide work-explore-layout">
+        <div class="reveal">
+          <h2 id="work-explore-heading" class="heading-section text-balance">More from our work.</h2>
+          <p class="mt-6 text-lead text-muted max-w-3xl">Selected visuals from additional projects across platforms, apps, and digital experiences.</p>
         </div>
-        <div class="work-categories-grid mt-14 reveal" role="list">${categoryCards}</div>
+        <div class="work-explore-collage-mount mt-10" data-work-explore-collage></div>
       </div>
     </section>
 
-    <section id="work-featured" class="section-editorial" aria-labelledby="work-featured-heading" data-section>
-      <div class="container-wide">
-        <div class="max-w-3xl reveal">
-          <h2 id="work-featured-heading" class="heading-section text-balance">Built with clarity. Delivered with purpose.</h2>
-          <p class="mt-6 text-lead text-muted">Below are examples of the kinds of solutions DSYNZ builds and improves. These capability-based cards describe real work types — not fictional clients, metrics, or testimonials.</p>
-        </div>
-        <div class="work-case-grid mt-14 reveal" id="work-case-studies" role="list">${caseCards}</div>
-        <p class="work-case-note mt-10 text-sm text-muted reveal">Each card represents a type of solution we deliver. Detailed case studies with named clients will be added as they become available for publication.</p>
-      </div>
-    </section>
-
-    <section id="work-format" class="section-editorial bg-elevated" aria-labelledby="work-format-heading" data-section>
+    <section id="work-format" class="section-editorial bg-elevated work-format-section" aria-labelledby="work-format-heading" data-section>
       <div class="container-wide">
         <div class="max-w-3xl reveal">
           <h2 id="work-format-heading" class="heading-section text-balance">How we look at every project.</h2>
@@ -219,46 +257,6 @@ export function renderWorkPage() {
           <p class="mt-6 text-lead">Our work is shaped by practical business understanding, creative problem-solving, and reliable technology execution.</p>
         </div>
         <div class="work-proof-grid mt-14 reveal" role="list">${proofCards}</div>
-      </div>
-    </section>
-
-    <section id="work-explore" class="section-editorial bg-elevated" aria-labelledby="work-explore-heading" data-section>
-      <div class="container-wide">
-        <div class="max-w-3xl reveal">
-          <h2 id="work-explore-heading" class="heading-section text-balance">Explore by solution type.</h2>
-        </div>
-        <div class="work-filter-bar reveal" role="toolbar" aria-label="Filter work by solution type">
-          ${filterButtons}
-        </div>
-        <p class="work-filter-hint reveal text-sm text-muted mt-4" data-work-filter-hint aria-live="polite">
-          Showing all solution examples above.
-        </p>
-        <div class="work-explore-empty reveal mt-12" data-work-explore-empty>
-          <h3 class="work-explore-empty-title">Case studies are being prepared.</h3>
-          <p class="work-explore-empty-text">We are currently organizing selected DSYNZ projects into detailed case studies. For now, explore the kinds of solutions we build above or contact us to discuss a relevant example.</p>
-          <a href="contact.html" class="btn-primary btn-magnetic mt-8 inline-flex" data-magnetic>Talk to DSYNZ</a>
-        </div>
-      </div>
-    </section>
-
-    <section id="work-difference" class="section-editorial" aria-labelledby="work-difference-heading" data-section>
-      <div class="container-wide">
-        <div class="max-w-3xl reveal">
-          <h2 id="work-difference-heading" class="heading-section text-balance">We stand against average digital work.</h2>
-          <p class="mt-6 text-lead text-muted">DSYNZ is built for clients who want more than surface-level execution. We do not believe in technology that looks impressive but fails to solve real problems.</p>
-        </div>
-        <div class="work-difference-grid mt-14 reveal" role="list">${differenceCards}</div>
-      </div>
-    </section>
-
-    <section id="work-process-cta" class="section-editorial bg-elevated" aria-labelledby="work-process-heading" data-section>
-      <div class="container-wide">
-        <div class="max-w-3xl reveal">
-          <h2 id="work-process-heading" class="heading-section text-balance">Behind every strong project is a clear process.</h2>
-          <p class="mt-6 text-lead text-muted">Our work follows the DSYNZ Growth Loop: ${WORK_GROWTH_LOOP}.</p>
-          <p class="mt-6 text-lead">This process helps us move from business clarity to purposeful technology and from launch to long-term value.</p>
-          <a href="process.html" class="btn-secondary btn-magnetic mt-10 inline-flex" data-magnetic>See How We Work</a>
-        </div>
       </div>
     </section>
   `;

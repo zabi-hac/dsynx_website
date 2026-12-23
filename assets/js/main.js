@@ -7,6 +7,8 @@ import {
   renderPageLoader,
 } from './components.js';
 import { initDefaultSchema, getWebPageSchema, injectSchema } from './seo.js';
+import { initPhoneChoiceModal } from './phone-choice-modal.js';
+import { initInsightArticleShare } from './insight-article-share.js';
 
 const THEME_KEY = 'dsynz-theme';
 
@@ -140,12 +142,19 @@ function initThemeToggle() {
 function initPageLoader() {
   const loader = document.getElementById('page-loader');
   if (!loader) return;
-  const hide = () => loader.classList.add('is-hidden');
+  let hidden = false;
+  const hide = () => {
+    if (hidden) return;
+    hidden = true;
+    loader.classList.add('is-hidden');
+  };
   if (document.readyState === 'complete') {
     requestAnimationFrame(() => setTimeout(hide, 400));
   } else {
     window.addEventListener('load', () => setTimeout(hide, 500));
   }
+  // Failsafe: never leave the viewport blank if load hangs (slow images / Firefox)
+  window.setTimeout(hide, 2200);
 }
 
 function initLazyImages() {
@@ -217,8 +226,8 @@ function mountLayout() {
   const loaderSlot = document.getElementById('site-loader');
 
   if (loaderSlot && !loaderSlot.innerHTML.trim()) loaderSlot.innerHTML = renderPageLoader();
-  if (navSlot && !navSlot.innerHTML.trim()) navSlot.innerHTML = renderNavbar();
-  if (footerSlot && !footerSlot.innerHTML.trim()) footerSlot.innerHTML = renderFooter();
+  if (navSlot) navSlot.innerHTML = renderNavbar();
+  if (footerSlot) footerSlot.innerHTML = renderFooter();
 }
 
 export function initApp(options = {}) {
@@ -236,6 +245,14 @@ export function initApp(options = {}) {
   initCursorGlow();
   initCursorDot();
   initAnchorScroll();
+  initPhoneChoiceModal();
+
+  if (options.pageType === 'article' || document.querySelector('.insight-article-page')) {
+    initInsightArticleShare();
+    import('./insight-article-page.js').catch((err) => {
+      console.warn('[DSYNZ] Insight article loader failed', err);
+    });
+  }
 
   const pageType = options.pageType || 'home';
   const hasInlineSchema = document.head.querySelector('script[type="application/ld+json"]');

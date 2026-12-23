@@ -68,16 +68,20 @@ export const CONTACT_TIMELINES = [
 
 export const CONTACT_NEXT_STEPS = [
   {
-    title: 'We review your enquiry',
-    text: 'We look at what you are trying to build, fix, improve, or grow.',
+    title: 'Discover Clarity',
+    text: 'We understand your business, goals, ideas, and challenges before deciding what should be built.',
   },
   {
-    title: 'We understand the requirement',
-    text: 'If it looks like a good fit, we connect to understand your business, goals, challenges, and current situation.',
+    title: 'Plan with Purpose',
+    text: 'We define the right solution, structure, priorities, and roadmap for meaningful impact.',
   },
   {
-    title: 'We suggest the right next step',
-    text: 'That may be a strategy session, audit, proposal, project roadmap, or direct execution plan.',
+    title: 'Precise Execution',
+    text: 'We design and build focused technology that works clearly, reliably, and practically.',
+  },
+  {
+    title: 'Make It Unbeatable',
+    text: 'We improve, refine, and strengthen the solution so your business grows with confidence.',
   },
 ];
 

@@ -15,7 +15,7 @@
     --color-bg-elevated: #e6e6eb;
     --color-surface: #efeff3;
     --color-text: #0a0a0a;
-    --color-text-muted: #5c5c5c;
+    --color-text-muted: #3f3f3f;
     --color-border: rgba(0, 0, 0, 0.09);
     --accent-purple: #7c3aed;
     --accent-purple-soft: rgba(124, 58, 237, 0.38);
@@ -239,11 +239,13 @@
 
   /* Buttons */
   .btn {
-    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-3.5 text-sm font-semibold tracking-wide;
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-3.5 text-sm font-semibold tracking-wide cursor-pointer;
     transition: transform 0.35s var(--ease-premium), box-shadow 0.35s var(--ease-premium), border-color 0.35s var(--ease-premium);
   }
 
-  .btn-magnetic {
+  .btn-magnetic,
+  .btn-primary,
+  .btn-secondary {
     will-change: transform;
   }
 
@@ -842,10 +844,6 @@
 
   .service-stage-detail.is-active .service-stage-panel-inner {
     display: block !important;
-  }
-
-  .skip-link {
-    @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[110] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-white;
   }
 
   .timeline-line {

@@ -16,16 +16,15 @@ const STAGGER_GRID_SELECTORS = [
   '.services-track',
   '#engagement-grid',
   '#services-engagement-grid',
-  '.core-services-grid',
   '.secondary-services-grid',
   '.build-items-grid',
-  '.process-step-cards',
   '.process-principles-grid',
   '.process-expect-grid',
   '.process-engage-grid',
   '.process-start-grid',
   '.work-categories-grid',
   '.work-case-grid',
+  '.work-mosaic',
   '.work-format-grid',
   '.work-proof-grid',
   '.work-difference-grid',
@@ -80,15 +79,37 @@ export function initSmoothScroll() {
   return lenis;
 }
 
+function markRevealVisible(el) {
+  el.classList.add('is-visible');
+  gsap.set(el, { clearProps: 'opacity,transform,scale' });
+}
+
+export function ensureStuckReveals() {
+  document.querySelectorAll('.reveal:not(.is-visible)').forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
+      markRevealVisible(el);
+    }
+  });
+
+  document.querySelectorAll('[data-process-growth-stage], [data-core-services-grid]').forEach((el) => {
+    markRevealVisible(el);
+  });
+
+  document.querySelectorAll('.cta-mega .cta-mega-headline:not(.is-visible)').forEach((el) => {
+    markRevealVisible(el);
+  });
+}
+
 function initRevealFallback() {
   document.querySelectorAll('.reveal').forEach((el) => {
-    if (isStaggerGrid(el) || isStaggerGridChild(el)) return;
+    if (isStaggerGrid(el) || isStaggerGridChild(el) || el.closest('.cta-mega')) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            el.classList.add('is-visible');
+            markRevealVisible(el);
             observer.unobserve(el);
           }
         });
@@ -102,7 +123,7 @@ function initRevealFallback() {
 function initMagneticButtons() {
   if (prefersReducedMotion || window.matchMedia('(pointer: coarse)').matches) return;
 
-  document.querySelectorAll('[data-magnetic], .btn-magnetic').forEach((btn) => {
+  document.querySelectorAll('.btn-primary, .btn-secondary, [data-magnetic], .btn-magnetic').forEach((btn) => {
     btn.addEventListener('mousemove', (e) => {
       const rect = btn.getBoundingClientRect();
       gsap.to(btn, {
@@ -119,12 +140,12 @@ function initMagneticButtons() {
 }
 
 function initCinematicHero() {
+  if (!document.querySelector('.hero-cinematic') || prefersReducedMotion) return;
+
   const lines = document.querySelectorAll('.hero-copy [data-hero-line]');
   const headlineLines = document.querySelectorAll('.hero-line');
-  const visual = document.querySelector('[data-hero-visual]');
+  const visual = document.querySelector('.hero-cinematic [data-hero-visual]');
   const bridge = document.querySelector('.hero-bridge');
-
-  if (prefersReducedMotion) return;
 
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, delay: 0.15 });
 
@@ -132,7 +153,9 @@ function initCinematicHero() {
     tl.from(headlineLines, { y: 36, opacity: 0, duration: 0.9, stagger: 0.1 });
   }
 
-  tl.from(lines, { y: 22, opacity: 0, duration: 0.75, stagger: 0.08 }, '-=0.5');
+  if (lines.length) {
+    tl.from(lines, { y: 22, opacity: 0, duration: 0.75, stagger: 0.08 }, '-=0.5');
+  }
 
   if (visual) {
     tl.from(visual, { y: 24, opacity: 0, duration: 1 }, '-=0.6');
@@ -168,6 +191,8 @@ function initScrollReveals() {
   gsap.utils
     .toArray('.reveal')
     .filter((el) => !el.closest('.hero-cinematic'))
+    .filter((el) => !el.closest('.cta-mega'))
+    .filter((el) => !el.matches('[data-process-growth-stage], [data-core-services-grid]'))
     .filter((el) => !isStaggerGrid(el) && !isStaggerGridChild(el))
     .forEach((el) => {
       const delay = parseFloat(el.dataset.stagger || '0') * 0.07;
@@ -182,7 +207,7 @@ function initScrollReveals() {
           delay,
           ease: 'power3.out',
           scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-          onComplete: () => el.classList.add('is-visible'),
+          onComplete: () => markRevealVisible(el),
         }
       );
     });
@@ -309,15 +334,37 @@ function initTechCells() {
 
 function initCTAMega() {
   const cta = document.querySelector('.cta-mega');
-  if (!cta || prefersReducedMotion) return;
-  gsap.from(cta.querySelectorAll('.reveal, .cta-mega-headline'), {
-    y: 40,
-    opacity: 0,
-    duration: 1,
-    stagger: 0.1,
-    ease: 'power3.out',
-    scrollTrigger: { trigger: cta, start: 'top 80%' },
-  });
+  if (!cta) return;
+
+  const targets = cta.querySelectorAll('.reveal, .cta-mega-headline');
+  if (!targets.length) return;
+
+  const showAll = () => targets.forEach(markRevealVisible);
+
+  if (prefersReducedMotion) {
+    showAll();
+    return;
+  }
+
+  const inView = cta.getBoundingClientRect().top < window.innerHeight * 0.85;
+  if (inView) {
+    showAll();
+    return;
+  }
+
+  gsap.fromTo(
+    targets,
+    { y: 40, opacity: 0 },
+    {
+      y: 0,
+      opacity: 1,
+      duration: 1,
+      stagger: 0.1,
+      ease: 'power3.out',
+      scrollTrigger: { trigger: cta, start: 'top 80%', once: true },
+      onComplete: showAll,
+    }
+  );
 }
 
 function initLaunchRocket() {
@@ -341,6 +388,8 @@ export function initAnimations() {
     initLaunchRocket();
     initMagneticButtons();
     ScrollTrigger.refresh();
+    ensureStuckReveals();
+    window.setTimeout(ensureStuckReveals, 1200);
   } catch (e) {
     console.warn('Motion fallback', e);
     document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
@@ -349,4 +398,12 @@ export function initAnimations() {
 
 document.addEventListener('DOMContentLoaded', () => {
   requestAnimationFrame(() => initAnimations());
+});
+
+window.addEventListener('dsynz:work-mosaic-ready', ({ detail }) => {
+  const mount = detail?.mount;
+  if (!mount) return;
+  mount.classList.add('is-visible');
+  gsap.set(mount, { clearProps: 'opacity,transform,scale' });
+  markGridChildrenVisible(mount);
 });

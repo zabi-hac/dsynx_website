@@ -9,7 +9,7 @@ const MIN_WIDTH = 1024;
 const ROT_LERP = 0.068;
 const CUBE_SCALE = 0.92;
 const PROJECT_DIST = 3.2;
-const FIT_PADDING = 1.22;
+const FIT_PADDING = 1.68;
 
 function lerp(a, b, t) {
   return a + (b - a) * t;
@@ -69,16 +69,17 @@ function project4D(point) {
 }
 
 function fitCameraDistance(camera, projected, width, height, padding = FIT_PADDING) {
-  let maxExtent = 0;
+  let maxRadius = 0;
   projected.forEach(([x, y, z]) => {
-    maxExtent = Math.max(maxExtent, Math.abs(x), Math.abs(y), Math.abs(z));
+    maxRadius = Math.max(maxRadius, Math.hypot(x, y, z));
   });
 
-  if (!maxExtent) return 4;
+  if (!maxRadius) return 4;
 
   const fovRad = (camera.fov * Math.PI) / 180;
-  const fitHeight = maxExtent / Math.tan(fovRad / 2);
-  const fitWidth = fitHeight / (width / height);
+  const aspect = width / height;
+  const fitHeight = maxRadius / Math.tan(fovRad / 2);
+  const fitWidth = maxRadius / (Math.tan(fovRad / 2) * aspect);
   return padding * Math.max(fitHeight, fitWidth);
 }
 
@@ -225,7 +226,7 @@ function createHypercube(mount) {
     }
 
     const pulse = Math.min(1, Math.hypot(pointer.x, pointer.y));
-    camera.position.z = lerp(camera.position.z, baseCameraZ - pulse * baseCameraZ * 0.035, 0.08);
+    camera.position.z = lerp(camera.position.z, baseCameraZ - pulse * baseCameraZ * 0.012, 0.08);
     camera.lookAt(0, 0, 0);
 
     renderer.render(scene, camera);
@@ -312,6 +313,11 @@ function createHypercube(mount) {
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
+    const projected = updateLines();
+    if (projected?.length) {
+      baseCameraZ = fitCameraDistance(camera, projected, width, height);
+      camera.position.z = baseCameraZ;
+    }
   };
 
   const wrap = mount.closest('[data-services-hypercube-wrap]') || mount;

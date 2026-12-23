@@ -1,16 +1,13 @@
 /**
  * DSYNZ — How We Work page (process.html)
  */
-import { BRAND, IMPACT_QUESTIONS } from './brand.js';
+import { IMPACT_QUESTIONS } from './brand.js';
 import {
   PROCESS_GROWTH_LOOP,
-  PROCESS_START_CARDS,
   PROCESS_PRINCIPLES,
   PROCESS_EXPECTATIONS,
-  PROCESS_ENGAGE,
   PROCESS_GOOD_FIT,
   PROCESS_NOT_FIT,
-  PROCESS_LOOP_RIBBON,
 } from './process-content.js';
 import { svgIcon } from './components.js';
 
@@ -22,14 +19,16 @@ function renderStepIcon(icon) {
   return `<span class="process-step-icon" aria-hidden="true">${svgIcon(icon, 'process-step-icon-svg')}</span>`;
 }
 
-function renderGrowthStepCard(step, index) {
+function renderGrowthStepPanel(step, index) {
+  const isFirst = index === 0;
   return `
-    <article
+    <div
       id="process-step-${index}"
-      class="process-step-card reveal"
-      data-stagger="${index % 4}"
-      data-process-step="${index}"
-      role="listitem"
+      class="process-growth-panel${isFirst ? ' is-active' : ''}"
+      data-process-panel="${index}"
+      role="tabpanel"
+      aria-labelledby="process-tab-${index}"
+      ${isFirst ? '' : 'hidden'}
     >
       <div class="process-step-card-head">
         ${renderStepIcon(step.icon)}
@@ -52,8 +51,85 @@ function renderGrowthStepCard(step, index) {
           <p>${step.outcome}</p>
         </div>
       </div>
-    </article>
+    </div>
   `;
+}
+
+function renderGrowthTabs() {
+  return PROCESS_GROWTH_LOOP.map((step, index) => {
+    const isFirst = index === 0;
+    const tab = `<button type="button" id="process-tab-${index}" class="process-growth-tab${isFirst ? ' is-active' : ''}" role="tab" aria-selected="${isFirst}" data-process-tab="${index}">${step.title}</button>`;
+    const sep =
+      index < PROCESS_GROWTH_LOOP.length - 1
+        ? '<span class="process-growth-tab-sep" aria-hidden="true">›</span>'
+        : '';
+    return tab + sep;
+  }).join('');
+}
+
+function renderProcessGrowthStage() {
+  const panels = PROCESS_GROWTH_LOOP.map(renderGrowthStepPanel).join('');
+  return `
+    <div class="process-growth-stage reveal" data-process-growth-stage>
+      <div class="process-growth-stage-card">
+        <div class="process-growth-stage-bg" aria-hidden="true">
+          <div class="process-growth-grid-overlay"></div>
+          <div class="process-growth-stage-glow"></div>
+        </div>
+        <div class="process-growth-tabs-shell">
+          <div class="process-growth-tabs" role="tablist" aria-label="DSYNZ growth loop steps">
+            ${renderGrowthTabs()}
+          </div>
+          <div class="process-growth-auto-track" aria-hidden="true">
+            <span class="process-growth-auto-progress" data-growth-progress></span>
+          </div>
+        </div>
+        <div class="process-growth-panels">
+          ${panels}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function orbitPosition(index, total, radius = 38) {
+  const angle = -Math.PI / 2 + (index / total) * Math.PI * 2;
+  const x = 50 + Math.cos(angle) * radius;
+  const y = 50 + Math.sin(angle) * radius;
+  return `--x:${x.toFixed(2)}%;--y:${y.toFixed(2)}%`;
+}
+
+function renderProcessHeroVisual() {
+  const nodes = PROCESS_GROWTH_LOOP.map(
+    (step, index) => `
+    <li class="process-hero-orbit-node" style="${orbitPosition(index, PROCESS_GROWTH_LOOP.length)}" data-orbit-step="${index}">
+      <span class="process-hero-orbit-dot">
+        <span class="process-hero-orbit-num">${step.step}</span>
+        ${renderStepIcon(step.icon)}
+      </span>
+      <span class="process-hero-orbit-name">${step.title}</span>
+    </li>`
+  ).join('');
+
+  return `
+    <div class="hero-globe-wrap process-hero-visual-wrap reveal" data-hero-visual>
+      <div class="process-hero-visual">
+        <div class="process-hero-orbit" aria-label="DSYNZ growth loop">
+          <svg class="process-hero-orbit-ring" viewBox="0 0 400 400" aria-hidden="true">
+            <circle cx="200" cy="200" r="148" class="process-hero-orbit-track"></circle>
+            <circle cx="200" cy="200" r="148" class="process-hero-orbit-flow"></circle>
+          </svg>
+          <div class="process-hero-orbit-hub">
+            <span class="process-hero-orbit-hub-glow" aria-hidden="true"></span>
+            <p class="process-hero-orbit-hub-eyebrow">How we work</p>
+            <p class="process-hero-orbit-hub-title">Growth loop</p>
+            <p class="process-hero-orbit-hub-sub">Assess to grow, continuously</p>
+          </div>
+          <ol class="process-hero-orbit-nodes">${nodes}</ol>
+        </div>
+      </div>
+      <div class="hero-globe-glow" aria-hidden="true"></div>
+    </div>`;
 }
 
 export function renderProcessHero() {
@@ -67,19 +143,15 @@ export function renderProcessHero() {
         <div class="grid-12 page-hero-grid items-center">
           <div class="col-12 lg:col-7">
             <p class="eyebrow reveal">How We Work</p>
-            <h1 id="page-hero-title" class="heading-display mt-6 text-balance reveal">From clarity to growth, we build with purpose.</h1>
+            <h1 id="page-hero-title" class="heading-display mt-6 text-balance reveal">Building with clarity, improving for growth</h1>
             <p class="text-lead mt-8 max-w-2xl text-muted reveal">Every successful digital solution starts before design and development. At DSYNZ, we first understand the business, define the right direction, and then create technology that is practical, scalable, and built for growth.</p>
             <div class="page-hero-actions mt-10 flex flex-wrap gap-4 reveal">
               <a href="contact.html" class="btn-primary btn-magnetic" data-magnetic>Start with Clarity</a>
               <a href="services.html" class="btn-secondary btn-magnetic" data-magnetic>Explore What We Do</a>
             </div>
-            <p class="mt-8 font-mono text-xs uppercase tracking-[0.18em] text-muted reveal">${BRAND.credibility}</p>
           </div>
           <aside class="col-12 lg:col-5 hero-visual-col page-hero-visual-col" aria-hidden="true">
-            <div class="hero-globe-wrap process-word-cloud-wrap" data-process-word-cloud-wrap data-hero-visual>
-              <div class="hero-globe process-word-cloud" data-process-word-cloud></div>
-              <div class="hero-globe-glow" aria-hidden="true"></div>
-            </div>
+            ${renderProcessHeroVisual()}
           </aside>
         </div>
       </div>
@@ -88,14 +160,6 @@ export function renderProcessHero() {
 }
 
 export function renderProcessPage() {
-  const stepCards = PROCESS_GROWTH_LOOP.map(renderGrowthStepCard).join('');
-  const startCards = PROCESS_START_CARDS.map(
-    (card, i) => `
-    <article class="process-mini-card reveal" data-stagger="${i}" role="listitem">
-      <h3 class="process-mini-card-title">${card.title}</h3>
-      <p class="process-mini-card-text">${card.text}</p>
-    </article>`
-  ).join('');
   const principles = PROCESS_PRINCIPLES.map(
     (item, i) => `
     <article class="process-principle-card reveal" data-stagger="${i % 4}" role="listitem">
@@ -115,14 +179,6 @@ export function renderProcessPage() {
     <article class="process-expect-card reveal" data-stagger="${i % 3}" role="listitem">
       <h3 class="process-expect-title">${card.title}</h3>
       <p class="process-expect-text">${card.text}</p>
-    </article>`
-  ).join('');
-  const engageCards = PROCESS_ENGAGE.map(
-    (model, i) => `
-    <article class="process-engage-card reveal" data-stagger="${i}" role="listitem">
-      <h3 class="process-engage-title">${model.title}</h3>
-      <p class="process-engage-text">${model.text}</p>
-      <p class="process-engage-best"><span class="process-engage-best-label">Best for:</span> ${model.bestFor}</p>
     </article>`
   ).join('');
   return `
@@ -151,26 +207,8 @@ export function renderProcessPage() {
           <p class="eyebrow">The DSYNZ Growth Loop</p>
           <h2 id="growth-loop-heading" class="heading-section mt-5 text-balance">A strategy-led process for creating purposeful technology that keeps improving after launch.</h2>
           <p class="mt-6 text-lead text-muted">Our process is not a straight line that ends when a project goes live. It is a growth loop. We assess, blueprint, create, deploy, evaluate, fix, and grow.</p>
-          <p class="process-loop-flow reveal">${PROCESS_LOOP_RIBBON}</p>
         </div>
-        <div class="process-loop-ribbon process-loop-ribbon--inline reveal" aria-hidden="true">
-          ${PROCESS_GROWTH_LOOP.map(
-            (step, i) =>
-              `<button type="button" class="process-loop-ribbon-item${i === 0 ? ' is-active' : ''}" data-process-jump="${i}">${step.title}</button>`
-          ).join('')}
-        </div>
-        <div class="process-step-cards reveal" role="list">${stepCards}</div>
-      </div>
-    </section>
-
-    <section id="project-start" class="section-editorial" aria-labelledby="project-start-heading" data-section>
-      <div class="container-wide">
-        <div class="max-w-3xl reveal">
-          <h2 id="project-start-heading" class="heading-section text-balance">Every project starts with clarity.</h2>
-          <p class="mt-6 text-lead text-muted">The starting point depends on the client, the requirement, and the complexity of the work. Some projects need a simple discovery process. Others need deeper strategy, analysis, and planning before development begins.</p>
-          <p class="mt-6 text-lead">The goal is always the same: to understand what will create the best impact before we decide what to build.</p>
-        </div>
-        <div class="process-start-grid mt-14 reveal" role="list">${startCards}</div>
+        ${renderProcessGrowthStage()}
       </div>
     </section>
 
@@ -210,18 +248,7 @@ export function renderProcessPage() {
       </div>
     </section>
 
-    <section id="process-engage" class="section-editorial" aria-labelledby="process-engage-heading" data-section>
-      <div class="container-wide">
-        <div class="max-w-3xl reveal">
-          <h2 id="process-engage-heading" class="heading-section text-balance">Different projects need different levels of involvement.</h2>
-          <p class="mt-6 text-lead text-muted">Some clients come to us with a clear requirement. Others come with an idea, a challenge, or a business goal that needs to be shaped first.</p>
-          <p class="mt-6 text-lead">DSYNZ can support both.</p>
-        </div>
-        <div class="process-engage-grid mt-14 reveal" role="list">${engageCards}</div>
-      </div>
-    </section>
-
-    <section id="process-fit" class="section-editorial bg-elevated" aria-labelledby="process-fit-heading" data-section>
+    <section id="process-fit" class="section-editorial" aria-labelledby="process-fit-heading" data-section>
       <div class="container-wide">
         <div class="max-w-3xl reveal">
           <h2 id="process-fit-heading" class="heading-section text-balance">We work best when the goal is meaningful.</h2>
@@ -253,43 +280,212 @@ export function renderProcessPage() {
   `;
 }
 
-export function initProcessLoopNav() {
-  const jumps = document.querySelectorAll('[data-process-jump]');
-  const steps = document.querySelectorAll('[data-process-step]');
-  if (!jumps.length || !steps.length) return;
+const PROCESS_GROWTH_AUTO_MS = 5500;
+const PROCESS_GROWTH_RESUME_MS = 8000;
 
-  const setActive = (index) => {
-    jumps.forEach((btn) => {
-      btn.classList.toggle('is-active', parseInt(btn.dataset.processJump, 10) === index);
-    });
-    steps.forEach((step) => {
-      step.classList.toggle('is-highlighted', parseInt(step.dataset.processStep, 10) === index);
-    });
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function isElementInViewport(el, ratio = 0.12) {
+  const rect = el.getBoundingClientRect();
+  const visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+  return visible > 0 && visible / Math.max(rect.height, 1) >= ratio;
+}
+
+function enhanceGrowthStageChrome(stage) {
+  const card = stage.querySelector('.process-growth-stage-card');
+  if (!card) return;
+
+  if (!card.querySelector('.process-growth-stage-bg')) {
+    const bg = document.createElement('div');
+    bg.className = 'process-growth-stage-bg';
+    bg.setAttribute('aria-hidden', 'true');
+    bg.innerHTML = `
+      <div class="process-growth-grid-overlay"></div>
+      <div class="process-growth-stage-glow"></div>
+    `;
+    card.prepend(bg);
+  }
+
+  const tabs = card.querySelector('.process-growth-tabs');
+  if (tabs && !card.querySelector('.process-growth-tabs-shell')) {
+    const shell = document.createElement('div');
+    shell.className = 'process-growth-tabs-shell';
+    tabs.parentNode.insertBefore(shell, tabs);
+    shell.appendChild(tabs);
+
+    const track = document.createElement('div');
+    track.className = 'process-growth-auto-track';
+    track.setAttribute('aria-hidden', 'true');
+    track.innerHTML = '<span class="process-growth-auto-progress" data-growth-progress></span>';
+    shell.appendChild(track);
+  }
+
+  stage.classList.add('is-visible', 'process-growth-ready');
+}
+
+export function initTabbedStage(stage) {
+  if (!stage || stage.dataset.growthInit === 'true') return;
+
+  const tabs = [...stage.querySelectorAll('[data-process-tab]')];
+  const panels = [...stage.querySelectorAll('[data-process-panel]')];
+  if (!tabs.length || !panels.length) return;
+
+  stage.dataset.growthInit = 'true';
+  enhanceGrowthStageChrome(stage);
+
+  const progressEl = stage.querySelector('[data-growth-progress]');
+  let activeIndex = 0;
+  let autoIndex = 1;
+  let autoTimer = null;
+  let resumeTimer = null;
+  let pointerInside = false;
+  let inView = false;
+  let manualLock = false;
+
+  const resetProgress = () => {
+    if (!progressEl || prefersReducedMotion() || manualLock || pointerInside || !inView) {
+      progressEl?.classList.remove('is-animating');
+      return;
+    }
+    progressEl.classList.remove('is-animating');
+    void progressEl.offsetWidth;
+    progressEl.classList.add('is-animating');
   };
 
-  jumps.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const index = parseInt(btn.dataset.processJump, 10);
-      const target = document.getElementById(`process-step-${index}`);
-      if (!target) return;
-      setActive(index);
-      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const showPanel = (index, { fromAuto = false } = {}) => {
+    if (index < 0 || index >= tabs.length) return;
+    activeIndex = index;
+
+    panels.forEach((panel) => {
+      const active = parseInt(panel.dataset.processPanel, 10) === index;
+      panel.classList.toggle('is-active', active);
+      panel.hidden = !active;
+    });
+    tabs.forEach((tab) => {
+      const active = parseInt(tab.dataset.processTab, 10) === index;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+      if (active) {
+        tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    });
+
+    if (!fromAuto) {
+      autoIndex = (index + 1) % tabs.length;
+    }
+
+    resetProgress();
+  };
+
+  const stopAuto = () => {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+    progressEl?.classList.remove('is-animating');
+  };
+
+  const startAuto = () => {
+    if (prefersReducedMotion() || pointerInside || !inView || manualLock) return;
+    stopAuto();
+    resetProgress();
+    autoTimer = setInterval(() => {
+      showPanel(autoIndex, { fromAuto: true });
+      autoIndex = (autoIndex + 1) % tabs.length;
+    }, PROCESS_GROWTH_AUTO_MS);
+  };
+
+  const pauseAuto = (resumeAfterMs = PROCESS_GROWTH_RESUME_MS) => {
+    manualLock = true;
+    stopAuto();
+    if (resumeTimer) clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => {
+      manualLock = false;
+      autoIndex = (activeIndex + 1) % tabs.length;
+      startAuto();
+    }, resumeAfterMs);
+  };
+
+  const syncInView = () => {
+    inView = isElementInViewport(stage, 0.08);
+    if (inView) startAuto();
+    else stopAuto();
+  };
+
+  tabs.forEach((tab) => {
+    const index = parseInt(tab.dataset.processTab, 10);
+    tab.addEventListener('mouseenter', () => showPanel(index));
+    tab.addEventListener('focus', () => showPanel(index));
+    tab.addEventListener('click', () => {
+      showPanel(index);
+      pauseAuto();
     });
   });
 
-  if (typeof IntersectionObserver === 'undefined') return;
+  stage.addEventListener('mouseenter', () => {
+    pointerInside = true;
+    stopAuto();
+  });
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((e) => e.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible) {
-        setActive(parseInt(visible.target.dataset.processStep, 10));
-      }
+  stage.addEventListener('mouseleave', () => {
+    pointerInside = false;
+    manualLock = false;
+    if (resumeTimer) {
+      clearTimeout(resumeTimer);
+      resumeTimer = null;
+    }
+    autoIndex = (activeIndex + 1) % tabs.length;
+    startAuto();
+  });
+
+  stage.addEventListener('focusin', () => stopAuto());
+  stage.addEventListener('focusout', (event) => {
+    if (!stage.contains(event.relatedTarget)) {
+      autoIndex = (activeIndex + 1) % tabs.length;
+      startAuto();
+    }
+  });
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          inView = entry.isIntersecting;
+          if (inView) startAuto();
+          else stopAuto();
+        });
+      },
+      { threshold: [0, 0.08, 0.2], rootMargin: '40px 0px' }
+    );
+    observer.observe(stage);
+  } else {
+    inView = true;
+  }
+
+  showPanel(0);
+  requestAnimationFrame(syncInView);
+  window.addEventListener('load', syncInView, { once: true });
+  window.addEventListener(
+    'resize',
+    () => {
+      window.requestAnimationFrame(syncInView);
     },
-    { rootMargin: '-20% 0px -35% 0px', threshold: [0.2, 0.45, 0.7] }
+    { passive: true }
   );
 
-  steps.forEach((step) => observer.observe(step));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopAuto();
+    else syncInView();
+  });
+}
+
+export function initProcessGrowthStage() {
+  initTabbedStage(document.querySelector('[data-process-growth-stage]'));
+}
+
+/** @deprecated Use initProcessGrowthStage */
+export function initProcessLoopNav() {
+  initProcessGrowthStage();
 }

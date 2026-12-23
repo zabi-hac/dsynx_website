@@ -1,150 +1,348 @@
 /**
- * DSYNZ — Insights page content (blog.html)
+ * DSYNZ — Insights / blog content (blog.html + blog/*.html)
+ *
+ * ── Blog submission format ──────────────────────────────────────────────────
+ * Provide each blog as:
+ *
+ *   Blog {number} — {date}
+ *
+ *   1. Thumbnail  → insight listing card (e.g. assets/images/blogs/insight_001.webp)
+ *      Hero image → full blog page (e.g. assets/images/blogs/blog_image_001.webp)
+ *   2. Title
+ *   3. Subheading → full blog page only
+ *   4. TLDR       → description on the insights listing page
+ *   5. Full blog  → paragraphs; full blog page only
+ *   6. Categories → one or more of the 12 INSIGHT_CATEGORIES titles (shown as tags)
+ *   7. Credits    → { name, url }[]; full blog page footer only (name linked)
+ *
+ * Insights listing is loaded live from the DSYNZ portal:
+ *   GET https://portal.dsynz.com/api/public/blog
+ * Static INSIGHT_BLOGS below is the fallback when the portal is unavailable.
+ * ───────────────────────────────────────────────────────────────────────────
  */
+
+/** Full blog page hero image path by blog number (001, 002, …). */
+export function blogImagePath(number) {
+  return `assets/images/blogs/blog_image_${String(number).padStart(3, '0')}.webp`;
+}
+
+/** Insights listing card thumbnail path by blog number (001, 002, …). */
+export function insightThumbnailPath(number) {
+  return `assets/images/blogs/insight_${String(number).padStart(3, '0')}.webp`;
+}
 
 export const INSIGHT_CATEGORIES = [
   {
-    id: 'clarity',
+    id: 'business-clarity',
     title: 'Business Clarity',
     text: 'How to think clearly before investing in digital solutions.',
     icon: 'eye',
+    shortLabel: 'Clarity',
   },
   {
-    id: 'strategy',
+    id: 'technology-strategy',
     title: 'Technology Strategy',
     text: 'How growing businesses can make better technology decisions.',
     icon: 'chart',
+    shortLabel: 'Strategy',
   },
   {
-    id: 'products',
-    title: 'Digital Products',
+    id: 'digital-product-thinking',
+    title: 'Digital Product Thinking',
     text: 'Ideas on SaaS, MVPs, platforms, apps, and product planning.',
     icon: 'layers',
+    shortLabel: 'Products',
   },
   {
-    id: 'websites',
-    title: 'Websites & Digital Presence',
-    text: 'How websites can communicate better, build trust, and support growth.',
-    icon: 'globe',
-  },
-  {
-    id: 'ai',
+    id: 'ai-automation',
     title: 'AI & Automation',
     text: 'Practical ways to use AI and automation without unnecessary complexity.',
     icon: 'sparkle',
+    shortLabel: 'AI',
   },
   {
-    id: 'growth',
-    title: 'Growth Systems',
-    text: 'How digital tools, workflows, and systems can support long-term business growth.',
+    id: 'websites-digital-presence',
+    title: 'Websites & Digital Presence',
+    text: 'How websites can communicate better, build trust, and support growth.',
+    icon: 'globe',
+    shortLabel: 'Websites',
+  },
+  {
+    id: 'web-applications-platforms',
+    title: 'Web Applications & Platforms',
+    text: 'Building web apps and platforms that scale with the business.',
+    icon: 'code',
+    shortLabel: 'Web Apps',
+  },
+  {
+    id: 'mobile-apps',
+    title: 'Mobile Apps',
+    text: 'Mobile product thinking for founders and growing teams.',
+    icon: 'mobile',
+    shortLabel: 'Mobile',
+  },
+  {
+    id: 'business-systems-operations',
+    title: 'Business Systems & Operations',
+    text: 'Workflows, tools, and systems that support day-to-day operations.',
+    icon: 'squares',
+    shortLabel: 'Systems',
+  },
+  {
+    id: 'ui-ux-user-experience',
+    title: 'UI/UX & User Experience',
+    text: 'Design decisions that improve clarity, trust, and usability.',
+    icon: 'palette',
+    shortLabel: 'UI/UX',
+  },
+  {
+    id: 'growth-digital-transformation',
+    title: 'Growth & Digital Transformation',
+    text: 'How digital change supports long-term business growth.',
     icon: 'refresh',
+    shortLabel: 'Growth',
+  },
+  {
+    id: 'branding-communication-trust',
+    title: 'Branding, Communication & Trust',
+    text: 'How brands communicate value and build credibility online.',
+    icon: 'brand',
+    shortLabel: 'Brand',
+  },
+  {
+    id: 'founder-startup-build',
+    title: 'Founder & Startup Build',
+    text: 'Practical guidance for founders building their first digital products.',
+    icon: 'rocket',
+    shortLabel: 'Founders',
   },
 ];
 
-export const INSIGHT_FEATURED = [
+const CATEGORY_BY_ID = Object.fromEntries(
+  INSIGHT_CATEGORIES.map((category) => [category.id, category])
+);
+
+const CATEGORY_BY_TITLE = Object.fromEntries(
+  INSIGHT_CATEGORIES.map((category) => [category.title, category])
+);
+
+/** Resolve category IDs from IDs or display titles. */
+export function resolveCategoryIds(categories = []) {
+  return categories.map((entry) => {
+    if (CATEGORY_BY_ID[entry]) return entry;
+    return CATEGORY_BY_TITLE[entry]?.id || entry;
+  });
+}
+
+export function getCategoryTitle(categoryId) {
+  return CATEGORY_BY_ID[categoryId]?.title || categoryId;
+}
+
+/**
+ * @typedef {Object} InsightBlogCredit
+ * @property {string} name  Website or source name (linked in article footer)
+ * @property {string} url
+ *
+ * @typedef {Object} InsightBlog
+ * @property {number} number
+ * @property {string} date          Display date (e.g. "Mar 4, 2026")
+ * @property {string} dateIso       ISO date for <time datetime>
+ * @property {string} image         Listing thumbnail path (assets/images/blogs/insight_…)
+ * @property {string} slug          URL slug → blog/{slug}.html
+ * @property {string} title
+ * @property {string} subheading    Full blog page only
+ * @property {string} tldr          Insights listing description
+ * @property {string[]} body        Full blog paragraphs
+ * @property {string[]} categories  Category IDs or titles
+ * @property {InsightBlogCredit[]} credits
+ */
+
+/** @type {InsightBlog[]} */
+export const INSIGHT_BLOGS = [
   {
+    number: 1,
+    date: '4 April, 2026',
+    dateIso: '2026-04-04',
+    image: insightThumbnailPath(1),
     slug: 'business-clarity-before-technology',
-    category: 'Strategy',
-    topic: 'clarity',
     title: 'Why business clarity should come before technology',
-    excerpt:
-      'Many businesses rush into websites, apps, platforms, or automation before they understand the real problem. The result is often wasted effort and tools that do not support growth. Before investing in technology, businesses need to clarify what they do, where they want to go, what is slowing them down, and what kind of solution will create the best impact.',
-    readTime: '3 min read',
-    label: 'Latest Insight',
+    subheading:
+      'Before you build a website, app, platform, or automation system, you need to understand what the business really needs to improve.',
+    tldr:
+      'Many businesses rush into technology before they fully understand their real problem, business goal, users, or growth opportunity. This often leads to wasted money, unused systems, unclear websites, and digital products that do not create value. Business clarity helps companies decide what should be built, why it matters, who it is for, and how it will support long-term growth.',
+    body: [],
+    categories: [
+      'Business Clarity',
+      'Technology Strategy',
+      'Growth & Digital Transformation',
+    ],
+    credits: [],
   },
   {
+    number: 2,
+    date: '19 April, 2026',
+    dateIso: '2026-04-19',
+    image: insightThumbnailPath(2),
     slug: 'ai-when-problem-is-clear',
-    category: 'AI & Automation',
-    topic: 'ai',
     title: 'AI is useful only when the business problem is clear',
-    excerpt:
-      'AI can improve support, search, recommendations, workflows, and decision-making. But adding AI without a clear purpose can create more confusion than value. Growing businesses should begin with simple questions: What are we trying to improve? What information does the system need? How will users benefit? The right AI solution starts with clarity, not hype.',
-    readTime: '4 min read',
-    label: 'Latest Insight',
+    subheading:
+      'AI can improve support, search, workflows, and decision-making, but only when it is designed around a real business problem.',
+    tldr:
+      'AI is powerful, but it should not be added just because it feels modern. Businesses get better results from AI when they first define the problem, the users, the workflow, the data, and the expected outcome. Without clarity, AI becomes another layer of complexity. With clarity, it can simplify work, improve customer experience, reduce manual effort, and create real business value.',
+    body: [],
+    categories: ['AI & Automation', 'Technology Strategy', 'Business Systems & Operations'],
+    credits: [
+      {
+        name: 'TechCrunch',
+        url: 'https://techcrunch.com/2025/12/29/vcs-predict-strong-enterprise-ai-adoption-next-year-again/',
+      },
+      {
+        name: 'TechRadar',
+        url: 'https://www.techradar.com/pro/most-businesses-say-theyve-been-caught-out-by-unexpected-high-ai-bills',
+      },
+    ],
   },
   {
+    number: 3,
+    date: '8 May, 2026',
+    dateIso: '2026-05-08',
+    image: insightThumbnailPath(3),
     slug: 'mvp-test-value-not-features',
-    category: 'Digital Products',
-    topic: 'products',
     title: 'An MVP should test value, not just features',
-    excerpt:
-      'A minimum viable product is not a smaller version of a dream product. It is a focused way to test whether an idea solves a real problem for real users. The best MVPs are built around clear assumptions, essential features, simple user flows, and a path to learning. For founders, clarity is more valuable than complexity.',
-    readTime: '4 min read',
-    label: 'Latest Insight',
+    subheading:
+      'A good MVP is not a smaller version of your dream product. It is a focused way to learn whether your idea solves a real problem.',
+    tldr:
+      'Many founders and businesses treat an MVP as a basic version of the final product. That often leads to too many features, unclear priorities, delayed launches, and weak learning. A good MVP should test whether the product creates real value for a specific user. It should focus on the core problem, essential user journey, minimum useful features, and clear learning goals.',
+    body: [],
+    categories: ['Digital Product Thinking', 'Founder & Startup Build', 'Technology Strategy'],
+    credits: [
+      { name: 'The Lean Startup', url: 'https://theleanstartup.com/' },
+      {
+        name: 'Harvard Business Review',
+        url: 'https://hbr.org/2013/05/why-the-lean-start-up-changes-everything',
+      },
+      {
+        name: 'Y Combinator',
+        url: 'https://www.ycombinator.com/library/6f-how-to-plan-an-mvp',
+      },
+    ],
   },
   {
+    number: 4,
+    date: '21 May, 2026',
+    dateIso: '2026-05-21',
+    image: insightThumbnailPath(4),
     slug: 'website-more-than-look-good',
-    category: 'Websites',
-    topic: 'websites',
     title: 'A website should do more than look good',
-    excerpt:
-      'A modern website should communicate value, build trust, guide users, and support business growth. Visual design matters, but it is not enough. Structure, messaging, usability, speed, credibility, and clear calls to action all shape how well a website performs. Good website design starts with understanding the business behind it.',
-    readTime: '3 min read',
-    label: 'Latest Insight',
+    subheading:
+      'A strong website should communicate clearly, build trust, guide users, and support real business growth.',
+    tldr:
+      'A good-looking website is not always a good business website. A strong website should explain what the business does, who it helps, why it matters, and what visitors should do next. Design matters, but it must work together with clear messaging, structure, usability, performance, trust, and conversion. A website should not only represent the business. It should help the business grow.',
+    body: [],
+    categories: [
+      'Websites & Digital Presence',
+      'UI/UX & User Experience',
+      'Branding, Communication & Trust',
+    ],
+    credits: [
+      {
+        name: 'Nielsen Norman Group',
+        url: 'https://www.nngroup.com/articles/ten-usability-heuristics/',
+      },
+      {
+        name: 'Google Search Central',
+        url: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content',
+      },
+      {
+        name: 'Google Search Central',
+        url: 'https://developers.google.com/search/docs/appearance/core-web-vitals',
+      },
+      {
+        name: 'Baymard Institute',
+        url: 'https://baymard.com/research/checkout-usability',
+      },
+    ],
+  },
+  {
+    number: 5,
+    date: '4 June, 2026',
+    dateIso: '2026-06-04',
+    image: insightThumbnailPath(5),
+    slug: 'when-does-your-business-need-a-mobile-app',
+    title: 'When does your business actually need a mobile app?',
+    subheading:
+      'A mobile app makes sense only when it solves a real access, usage, workflow, or engagement problem.',
+    tldr:
+      'Not every business needs a mobile app. A mobile app becomes useful when users need frequent access, faster actions, notifications, offline functionality, location-based features, device integration, or a smoother workflow than a website can provide. Before building an app, businesses should ask whether the app will solve a real problem, improve user experience, support operations, or create long-term value.',
+    body: [],
+    categories: ['Mobile Apps', 'Technology Strategy', 'Business Systems & Operations'],
+    credits: [
+      {
+        name: 'Apple Developer',
+        url: 'https://developer.apple.com/design/human-interface-guidelines',
+      },
+      {
+        name: 'Google Developers',
+        url: 'https://web.dev/explore/progressive-web-apps',
+      },
+      {
+        name: 'Android Developers',
+        url: 'https://developer.android.com/docs/quality-guidelines',
+      },
+      {
+        name: 'Nielsen Norman Group',
+        url: 'https://www.nngroup.com/topic/mobile-and-tablet-design/',
+      },
+    ],
+  },
+  {
+    number: 6,
+    date: '20 June, 2026',
+    dateIso: '2026-06-20',
+    image: insightThumbnailPath(6),
+    slug: 'internal-tools-growth-advantage-for-growing-businesses',
+    title: 'Internal tools can be a growth advantage for growing businesses',
+    subheading:
+      'The systems your team uses internally can directly affect speed, clarity, control, customer experience, and long-term growth.',
+    tldr:
+      'Growth is not only about marketing, sales, or customer-facing technology. Many businesses grow stronger when they improve the internal tools their teams use every day. Custom portals, dashboards, workflow systems, approval tools, reporting views, and automation can reduce manual work, improve visibility, speed up decisions, and help the business scale with more control.',
+    body: [],
+    categories: [
+      'Business Systems & Operations',
+      'Web Applications & Platforms',
+      'Growth & Digital Transformation',
+    ],
+    credits: [
+      {
+        name: 'McKinsey & Company',
+        url: 'https://www.mckinsey.com/capabilities/mckinsey-digital/our-insights/the-case-for-digital-reinvention',
+      },
+      {
+        name: 'Harvard Business Review',
+        url: 'https://hbr.org/2019/03/why-so-many-high-profile-digital-transformations-fail',
+      },
+      {
+        name: 'Atlassian',
+        url: 'https://www.atlassian.com/work-management/workflow-automation',
+      },
+    ],
   },
 ];
 
-export const INSIGHT_ARTICLES = [
-  {
-    slug: 'business-clarity-before-technology',
-    category: 'Strategy',
-    topic: 'clarity',
-    title: 'Why business clarity should come before technology',
-    paragraphs: [
-      'Many digital projects fail because they start with the wrong question.',
-      'The question is usually: “What should we build?”',
-      'But the better question is: “What are we trying to improve?”',
-      'A website, app, platform, or automation system is only useful when it supports a clear business goal. Without clarity, teams often end up building features that look good in a proposal but do not create real value in daily business.',
-      'Business clarity helps define the problem, the users, the desired outcome, and the right level of investment. It also prevents unnecessary complexity.',
-      'Before building, businesses should ask: What is the real problem? Who is affected by it? What should improve after the solution is launched? How will we know if it worked?',
-      'At DSYNZ, this is why we start with understanding the business before designing the solution.',
-    ],
-    closing: 'Technology becomes more powerful when the business direction is clear.',
-  },
-  {
-    slug: 'ai-when-problem-is-clear',
-    category: 'AI & Automation',
-    topic: 'ai',
-    title: 'AI is useful only when the business problem is clear',
-    paragraphs: [
-      'AI is becoming part of almost every business conversation. Many companies want AI chatbots, smart search, automated support, recommendation systems, or internal assistants.',
-      'But AI should not be added only because it feels modern.',
-      'The best AI use cases start with a clear business problem. For example, customers may be struggling to find the right service. Teams may be repeating the same manual tasks. Decision-makers may need quicker access to useful information. Support teams may need better ways to guide users.',
-      'Once the problem is clear, AI can be designed around the right data, right workflow, and right user experience.',
-      'Without clarity, AI becomes a layer of complexity. With clarity, it becomes a practical tool for better guidance, efficiency, and growth.',
-    ],
-    closing: 'AI should simplify the business, not complicate it.',
-  },
-  {
-    slug: 'mvp-test-value-not-features',
-    category: 'Digital Products',
-    topic: 'products',
-    title: 'An MVP should test value, not just features',
-    paragraphs: [
-      'Many founders think an MVP is simply a smaller version of the final product. That approach often leads to bloated first versions, delayed launches, and unclear learning.',
-      'A good MVP is not about building less randomly. It is about building the right first version.',
-      'The purpose of an MVP is to test whether the product creates value for a specific group of users. That means the first version should focus on the core problem, essential user journey, and the minimum features needed to learn something useful.',
-      'Before building an MVP, founders should define: Who is this for? What problem does it solve? What is the most important action the user must complete? What must we learn from the first version? What can wait?',
-      'A focused MVP creates clarity. A bloated MVP creates confusion.',
-    ],
-    closing: 'The best MVPs are not feature-heavy. They are learning-focused.',
-  },
-  {
-    slug: 'website-more-than-look-good',
-    category: 'Websites',
-    topic: 'websites',
-    title: 'A website should do more than look good',
-    paragraphs: [
-      'A beautiful website can still fail.',
-      'If visitors do not understand what the business does, why it matters, who it serves, and what action to take next, the design is not doing its job.',
-      'A strong website should combine clear messaging, useful structure, trustworthy visuals, fast performance, and simple user journeys. It should help visitors move from interest to understanding, and from understanding to action.',
-      'For growing businesses, a website is not just a digital brochure. It is a business communication system.',
-      'It should answer: What do you offer? Who is it for? Why should someone trust you? What problem do you solve? What should the visitor do next?',
-      'Good design is not decoration. It is clarity made visible.',
-    ],
-    closing: 'A website should not only represent the business. It should help the business grow.',
-  },
-];
+/** Listing feed for blog.html — newest first. */
+export const INSIGHT_FEATURED = [...INSIGHT_BLOGS].sort(
+  (a, b) => new Date(b.dateIso) - new Date(a.dateIso)
+);
+
+/** @deprecated Use INSIGHT_BLOGS */
+export const INSIGHT_ARTICLES = INSIGHT_BLOGS.map((blog) => ({
+  slug: blog.slug,
+  category: getCategoryTitle(resolveCategoryIds(blog.categories)[0]),
+  topic: resolveCategoryIds(blog.categories)[0],
+  title: blog.title,
+  paragraphs: blog.body.slice(0, -1),
+  closing: blog.body[blog.body.length - 1] || '',
+}));
 
 export const INSIGHT_POV_ITEMS = [
   'Business clarity before technology',

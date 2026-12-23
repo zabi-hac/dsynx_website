@@ -2,8 +2,17 @@
  * DSYNZ brand system — positioning, copy, and structured content
  */
 export const BRAND_PHONES = [
+  { display: '+91 97782 68258', tel: '+919778268258' },
   { display: '+91 89431 30949', tel: '+918943130949' },
   { display: '+91 79073 80188', tel: '+917907380188' },
+];
+
+export const BRAND_SOCIAL = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/dsynz' },
+  { label: 'X', href: 'https://twitter.com/dsynz' },
+  { label: 'Facebook', href: 'https://www.facebook.com/dsynz' },
+  { label: 'Instagram', href: 'https://www.instagram.com/dsynz' },
+  { label: 'YouTube', href: 'https://www.youtube.com/@dsynz' },
 ];
 
 export const BRAND_ASSETS = {
@@ -37,6 +46,8 @@ export const BRAND = {
   email: 'hello@dsynz.com',
   phones: BRAND_PHONES,
   phone: BRAND_PHONES[0].display,
+  /** Secondary site CTA "Talk to DSYNZ" — WhatsApp (Jasir) */
+  whatsappTalkUrl: 'https://wa.me/919778268258',
   baseUrl: typeof window !== 'undefined' ? window.location.origin : 'https://dsynz.com',
 };
 
@@ -491,17 +502,17 @@ export const PAGE_HEROES = {
   },
   work: {
     eyebrow: 'Work',
-    title: 'Purposeful solutions built for real business needs.',
+    title: 'Solutions shaped around real business problems.',
     lead: 'Our work spans websites, platforms, portals, business systems, product concepts, and digital solutions created to help businesses grow with clarity, confidence, and purpose.',
   },
   process: {
     eyebrow: 'How We Work',
-    title: 'From clarity to growth, we build with purpose.',
+    title: 'Building with clarity, improving for growth',
     lead: 'Every successful digital solution starts before design and development. At DSYNZ, we first understand the business, define the right direction, and then create technology that is practical, scalable, and built for growth.',
   },
   about: {
     eyebrow: 'About DSYNZ',
-    title: 'We design purposeful technology for businesses that want to grow stronger.',
+    title: 'We design technology that helps businesses grow stronger.',
     lead: 'DSYNZ is a strategy-led technology partner for growing businesses. We help ambitious people and companies clarify ideas, design purposeful digital products, and build systems that create real business value.',
   },
   contact: {
@@ -516,7 +527,7 @@ export const PAGE_HEROES = {
   },
   blog: {
     eyebrow: 'Insights',
-    title: 'Ideas for building purposeful technology.',
+    title: 'Practical thinking for business, technology, and growth.',
     lead: 'Thoughts, frameworks, and practical perspectives for ambitious businesses that want to use technology with clarity, purpose, and growth in mind.',
   },
 };

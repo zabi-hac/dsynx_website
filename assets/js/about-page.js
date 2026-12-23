@@ -1,62 +1,108 @@
 /**
  * DSYNZ — About page (about.html)
  */
-import { BRAND } from './brand.js';
+import { svgIcon } from './components.js';
 import {
   ABOUT_DIFFERENCE_CARDS,
   ABOUT_VALUES,
-  ABOUT_CULTURE_CARDS,
-  ABOUT_STAND_AGAINST,
   ABOUT_CLIENT_TYPES,
-  ABOUT_TIMELINE,
-  ABOUT_GROWTH_LOOP,
+  ABOUT_HERO_PHRASES,
 } from './about-content.js';
 
-function renderSimpleCards(items, cardClass, titleClass, textClass) {
-  return items
-    .map(
-      (item, i) => `
-    <article class="${cardClass} reveal" data-stagger="${i % 4}" role="listitem">
-      <h3 class="${titleClass}">${item.title}</h3>
-      <p class="${textClass}">${item.text}</p>
-    </article>`
-    )
-    .join('');
+function orbitAngles(count) {
+  return Array.from({ length: count }, (_, index) => {
+    const degrees = -90 + (360 / count) * index;
+    return `${degrees}deg`;
+  });
+}
+
+const ABOUT_PHRASE_ANGLES = orbitAngles(ABOUT_HERO_PHRASES.length);
+
+function renderAboutHeroVisual() {
+  const nodes = ABOUT_HERO_PHRASES.map((item, index) => {
+    const angle = ABOUT_PHRASE_ANGLES[index];
+    const isFirst = index === 0;
+    return `
+    <li
+      class="about-journey-node${isFirst ? ' is-active' : ''}"
+      style="--orbit-angle:${angle}"
+      data-about-journey-node
+      tabindex="0"
+    >
+      <span class="about-journey-node-card about-journey-phrase-card">
+        <span class="about-journey-node-icon" aria-hidden="true">${svgIcon(item.icon, 'about-journey-icon-svg')}</span>
+        <span class="about-journey-phrase-text">${item.phrase}</span>
+      </span>
+    </li>`;
+  }).join('');
+
+  return `
+    <div class="about-hero-journey reveal" data-about-journey aria-label="DSYNZ principles" style="--journey-step:0">
+      <div class="about-hero-orbit-wrap" aria-hidden="true">
+        <div class="about-hero-orbit-backdrop">
+          <span class="about-hero-orbit-ring about-hero-orbit-ring--outer"></span>
+          <span class="about-hero-orbit-ring about-hero-orbit-ring--inner"></span>
+          <span class="about-hero-orbit-scanner"></span>
+        </div>
+        <svg class="about-hero-orbit-svg" viewBox="0 0 320 320" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="about-orbit-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="rgba(124, 58, 237, 0.15)"></stop>
+              <stop offset="45%" stop-color="rgba(124, 58, 237, 0.75)"></stop>
+              <stop offset="100%" stop-color="rgba(196, 181, 253, 0.95)"></stop>
+            </linearGradient>
+          </defs>
+          <circle class="about-hero-orbit-track" cx="160" cy="160" r="140"></circle>
+          <circle class="about-hero-orbit-progress" cx="160" cy="160" r="140"></circle>
+        </svg>
+        <div class="about-hero-orbit-core">
+          <span class="about-hero-orbit-core-glow"></span>
+          <span class="about-hero-orbit-core-ring"></span>
+          <span class="about-hero-orbit-core-mark" aria-hidden="true">D</span>
+        </div>
+        <ol class="about-hero-orbit-nodes">${nodes}</ol>
+      </div>
+    </div>`;
+}
+
+function renderAboutDifferenceCard(item, index) {
+  return `
+    <article class="about-diff-card reveal" data-stagger="${index % 3}" role="listitem" tabindex="0">
+      <div class="about-diff-flip">
+        <div class="about-diff-face about-diff-face-front">
+          <span class="about-diff-icon" aria-hidden="true">${svgIcon(item.icon, 'about-diff-icon-svg')}</span>
+          <h3 class="about-diff-title">${item.title}</h3>
+        </div>
+        <div class="about-diff-face about-diff-face-back">
+          <p class="about-diff-text">${item.text}</p>
+        </div>
+      </div>
+    </article>
+  `;
 }
 
 export function renderAboutHero() {
-  const timeline = ABOUT_TIMELINE.map(
-    (step) => `
-    <li class="about-timeline-step">
-      <span class="about-timeline-year">${step.year}</span>
-      <span class="about-timeline-label">${step.label}</span>
-      <span class="about-timeline-detail">${step.detail}</span>
-    </li>`
-  ).join('');
-
   return `
     <section class="page-hero page-hero-about" aria-labelledby="page-hero-title">
       <div class="page-hero-bg" aria-hidden="true">
         <div class="hero-mesh hero-mesh-animated"></div>
         <div class="section-grid-overlay"></div>
+        <div class="floating-accent floating-accent-1" aria-hidden="true"></div>
+        <div class="floating-accent floating-accent-2" aria-hidden="true"></div>
       </div>
       <div class="container-wide page-hero-inner">
         <div class="grid-12 page-hero-grid items-center">
           <div class="col-12 lg:col-7">
             <p class="eyebrow reveal">About DSYNZ</p>
-            <h1 id="page-hero-title" class="heading-display mt-6 text-balance reveal">We design purposeful technology for businesses that want to grow stronger.</h1>
+            <h1 id="page-hero-title" class="heading-display mt-6 text-balance reveal">We design technology that helps businesses grow stronger.</h1>
             <p class="text-lead mt-8 max-w-2xl text-muted reveal">DSYNZ is a strategy-led technology partner for growing businesses. We help ambitious people and companies clarify ideas, design purposeful digital products, and build systems that create real business value.</p>
             <div class="page-hero-actions mt-10 flex flex-wrap gap-4 reveal">
               <a href="contact.html" class="btn-primary btn-magnetic" data-magnetic>Start with Clarity</a>
               <a href="services.html" class="btn-secondary btn-magnetic" data-magnetic>Explore What We Do</a>
             </div>
-            <p class="mt-8 font-mono text-xs uppercase tracking-[0.18em] text-muted reveal">${BRAND.credibility}</p>
           </div>
           <aside class="col-12 lg:col-5 hero-visual-col page-hero-visual-col" aria-hidden="true">
-            <div class="about-hero-panel reveal" data-hero-visual>
-              <p class="about-hero-highlight">We design unbeatable businesses.</p>
-              <ol class="about-hero-timeline" aria-label="DSYNZ evolution">${timeline}</ol>
-            </div>
+            ${renderAboutHeroVisual()}
           </aside>
         </div>
       </div>
@@ -65,12 +111,7 @@ export function renderAboutHero() {
 }
 
 export function renderAboutPage() {
-  const differenceCards = renderSimpleCards(
-    ABOUT_DIFFERENCE_CARDS,
-    'about-diff-card',
-    'about-diff-title',
-    'about-diff-text'
-  );
+  const differenceCards = ABOUT_DIFFERENCE_CARDS.map(renderAboutDifferenceCard).join('');
   const valueCards = ABOUT_VALUES.map(
     (value, i) => `
     <article class="about-value-card reveal" data-stagger="${i % 4}" role="listitem">
@@ -79,18 +120,6 @@ export function renderAboutPage() {
       <p class="about-value-text">${value.text}</p>
     </article>`
   ).join('');
-  const cultureCards = renderSimpleCards(
-    ABOUT_CULTURE_CARDS,
-    'about-culture-card',
-    'about-culture-title',
-    'about-culture-text'
-  );
-  const standCards = renderSimpleCards(
-    ABOUT_STAND_AGAINST,
-    'about-stand-card',
-    'about-stand-title',
-    'about-stand-text'
-  );
   const clientList = ABOUT_CLIENT_TYPES.map((item) => `<li>${item}</li>`).join('');
 
   return `
@@ -116,16 +145,30 @@ export function renderAboutPage() {
 
     <section id="about-why" class="section-editorial bg-elevated" aria-labelledby="about-why-heading" data-section>
       <div class="container-wide">
-        <div class="max-w-3xl reveal">
-          <h2 id="about-why-heading" class="heading-section text-balance">Why we exist.</h2>
-          <p class="mt-6 text-lead text-muted">Many businesses have potential, but their technology does not match that potential.</p>
-          <p class="mt-6 text-lead text-muted">They may have ideas, but no clear roadmap.</p>
-          <p class="mt-6 text-lead text-muted">They may have websites, apps, or systems, but those tools may not support real growth.</p>
-          <p class="mt-6 text-lead text-muted">They may be working with disconnected processes, unclear digital direction, or technology that creates more confusion than progress.</p>
-          <p class="mt-6 text-lead">DSYNZ exists to help businesses move from “just getting by” to becoming sharper, stronger, future-ready, and difficult to beat in their market.</p>
-          <blockquote class="positioning-highlight mt-10">
-            <p>Businesses succeed when they use technology to plan, design, and build products, services, and systems that solve meaningful problems.</p>
-          </blockquote>
+        <div class="grid-12 editorial-split items-center">
+          <div class="col-12 lg:col-6 reveal">
+            <h2 id="about-why-heading" class="heading-section text-balance">Why we exist.</h2>
+            <p class="mt-6 text-lead text-muted">Many businesses have potential, but their technology does not match that potential.</p>
+            <p class="mt-6 text-lead text-muted">They may have ideas, but no clear roadmap.</p>
+            <p class="mt-6 text-lead text-muted">They may have websites, apps, or systems, but those tools may not support real growth.</p>
+            <p class="mt-6 text-lead text-muted">They may be working with disconnected processes, unclear digital direction, or technology that creates more confusion than progress.</p>
+            <p class="mt-6 text-lead">DSYNZ exists to help businesses move from “just getting by” to becoming sharper, stronger, future-ready, and difficult to beat in their market.</p>
+            <blockquote class="positioning-highlight mt-10">
+              <p>Businesses succeed when they use technology to plan, design, and build products, services, and systems that solve meaningful problems.</p>
+            </blockquote>
+          </div>
+          <aside class="col-12 lg:col-5 lg:col-start-8 reveal" aria-hidden="true">
+            <div class="about-why-visual">
+              <p class="about-why-visual-label">From confusion to clarity</p>
+              <div class="about-why-visual-flow">
+                <span class="about-why-visual-node">Unclear goals</span>
+                <span class="about-why-visual-arrow" aria-hidden="true"></span>
+                <span class="about-why-visual-node about-why-visual-node--brand">Better questions</span>
+                <span class="about-why-visual-arrow" aria-hidden="true"></span>
+                <span class="about-why-visual-node about-why-visual-node--brand">Meaningful solutions</span>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -198,41 +241,6 @@ export function renderAboutPage() {
           <p class="mt-6 text-lead text-muted">Our values shape how we think, work, communicate, and build.</p>
         </div>
         <div class="about-values-grid mt-14 reveal" role="list">${valueCards}</div>
-      </div>
-    </section>
-
-    <section id="about-culture" class="section-editorial bg-elevated" aria-labelledby="about-culture-heading" data-section>
-      <div class="container-wide">
-        <div class="max-w-3xl reveal">
-          <h2 id="about-culture-heading" class="heading-section text-balance">Small, skilled, and built for high-performance work.</h2>
-          <p class="mt-6 text-lead text-muted">DSYNZ is being built as a focused team of curious problem-solvers, honest communicators, business-aware builders, and quality-focused creators.</p>
-          <p class="mt-6 text-lead">We value people who understand that good technology is not only about code or visuals.</p>
-          <p class="mt-6 text-lead text-muted">It is about solving the right problem in the right way.</p>
-        </div>
-        <div class="about-culture-grid mt-14 reveal" role="list">${cultureCards}</div>
-      </div>
-    </section>
-
-    <section id="about-growth-loop" class="section-editorial" aria-labelledby="about-growth-heading" data-section>
-      <div class="section-glow" aria-hidden="true"></div>
-      <div class="container-wide relative z-10">
-        <div class="max-w-3xl reveal">
-          <h2 id="about-growth-heading" class="heading-section text-balance">Our way of working is built around growth.</h2>
-          <p class="about-growth-flow mt-6 font-mono text-sm uppercase tracking-[0.16em] text-brand">${ABOUT_GROWTH_LOOP}</p>
-          <p class="mt-6 text-lead text-muted">The DSYNZ Growth Loop reflects how we approach purposeful technology.</p>
-          <p class="mt-6 text-lead">We assess the business, blueprint the right solution, create with purpose, deploy carefully, evaluate real-world performance, fix what needs improvement, and grow the solution over time.</p>
-          <a href="process.html" class="btn-secondary btn-magnetic mt-10 inline-flex" data-magnetic>See How We Work</a>
-        </div>
-      </div>
-    </section>
-
-    <section id="about-stand" class="section-editorial bg-elevated" aria-labelledby="about-stand-heading" data-section>
-      <div class="container-wide">
-        <div class="max-w-3xl reveal">
-          <h2 id="about-stand-heading" class="heading-section text-balance">We stand against average digital work.</h2>
-          <p class="mt-6 text-lead text-muted">We do not believe in technology that looks impressive but fails to solve real problems.</p>
-        </div>
-        <div class="about-stand-grid mt-14 reveal" role="list">${standCards}</div>
       </div>
     </section>
 

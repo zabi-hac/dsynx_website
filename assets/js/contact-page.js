@@ -1,7 +1,6 @@
 /**
  * DSYNZ — Contact page (contact.html)
  */
-import { BRAND } from './brand.js';
 import {
   CONTACT_DETAILS,
   CONTACT_LOOKING_FOR,
@@ -13,11 +12,51 @@ import {
   CONTACT_REASONS,
   CONTACT_GOOD_FIT,
   CONTACT_NOT_FIT,
-  CONTACT_FAQ,
 } from './contact-content.js';
 
 function renderSelectOptions(options, placeholder) {
   return `<option value="">${placeholder}</option>${options.map((o) => `<option value="${o}">${o}</option>`).join('')}`;
+}
+
+const CONTACT_HERO_PILLARS = ['Strategy', 'Technology', 'Growth'];
+
+function renderContactHeroVisual() {
+  const steps = CONTACT_NEXT_STEPS.map(
+    (step, index) => `
+    <li class="contact-hero-journey-step">
+      <span class="contact-hero-journey-marker" aria-hidden="true">
+        <span class="contact-hero-journey-num">${String(index + 1).padStart(2, '0')}</span>
+      </span>
+      <div class="contact-hero-journey-copy">
+        <span class="contact-hero-journey-step-title">${step.title}</span>
+        <span class="contact-hero-journey-text">${step.text}</span>
+      </div>
+    </li>`
+  ).join('');
+
+  const pillars = CONTACT_HERO_PILLARS.map(
+    (pillar, index) =>
+      `<span class="contact-hero-pillar contact-hero-pillar--${index + 1}">${pillar}</span>`
+  ).join('');
+
+  const reachLinks = [
+    `<a href="mailto:${CONTACT_DETAILS.email}" class="contact-hero-reach-link">${CONTACT_DETAILS.email}</a>`,
+    ...(CONTACT_DETAILS.phones || []).map(
+      (entry) =>
+        `<a href="tel:${entry.tel}" class="contact-hero-reach-link">${entry.display}</a>`
+    ),
+  ].join('<span class="contact-hero-reach-sep" aria-hidden="true">·</span>');
+
+  return `
+    <div class="hero-globe-wrap contact-hero-visual-wrap reveal" data-hero-visual>
+      <div class="contact-hero-visual">
+        <div class="contact-hero-journey">
+          <ol class="contact-hero-journey-steps" aria-label="How DSYNZ works with you">${steps}</ol>
+          <div class="contact-hero-pillars" aria-hidden="true">${pillars}</div>
+          <div class="contact-hero-reach font-mono">${reachLinks}</div>
+        </div>
+      </div>
+    </div>`;
 }
 
 export function renderContactForm() {
@@ -86,21 +125,6 @@ export function renderContactForm() {
   `;
 }
 
-function renderContactFAQ() {
-  return CONTACT_FAQ.map(
-    (item, i) => `
-    <div class="faq-item reveal" data-stagger="${i % 4}" data-faq-item>
-      <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="contact-faq-panel-${i}" id="contact-faq-trigger-${i}">
-        <span>${item.q}</span>
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-      </button>
-      <div class="faq-panel" id="contact-faq-panel-${i}" role="region" aria-labelledby="contact-faq-trigger-${i}">
-        <div class="faq-panel-inner"><p>${item.a}</p></div>
-      </div>
-    </div>`
-  ).join('');
-}
-
 function renderContactDetails() {
   const phoneLinks = (CONTACT_DETAILS.phones || [])
     .map(
@@ -146,7 +170,7 @@ export function renderContactHero() {
       </div>
       <div class="container-wide page-hero-inner">
         <div class="grid-12 page-hero-grid items-center">
-          <div class="col-12 lg:col-8">
+          <div class="col-12 lg:col-7">
             <p class="eyebrow reveal">Contact DSYNZ</p>
             <h1 id="page-hero-title" class="heading-display mt-6 text-balance reveal">Start with clarity.</h1>
             <p class="text-lead mt-8 max-w-2xl text-muted reveal">Tell us what you are trying to build, fix, improve, or grow. We will help you understand the right next step before you invest in the wrong solution.</p>
@@ -154,10 +178,9 @@ export function renderContactHero() {
               <a href="#contact-form-section" class="btn-primary btn-magnetic" data-magnetic>Send an Enquiry</a>
               <a href="services.html" class="btn-secondary btn-magnetic" data-magnetic>Explore What We Do</a>
             </div>
-            <p class="mt-8 font-mono text-xs uppercase tracking-[0.18em] text-muted reveal">${BRAND.credibility}</p>
           </div>
-          <aside class="col-12 lg:col-4 reveal" aria-hidden="true">
-            <p class="contact-hero-highlight font-mono text-sm uppercase tracking-[0.2em] text-brand">Strategy • Technology • Growth</p>
+          <aside class="col-12 lg:col-5 hero-visual-col page-hero-visual-col" aria-hidden="true">
+            ${renderContactHeroVisual()}
           </aside>
         </div>
       </div>
@@ -186,21 +209,6 @@ export function renderContactPage() {
   ).join('');
 
   return `
-    <section class="section-editorial contact-intro" aria-labelledby="contact-intro-heading" data-section>
-      <div class="container-wide">
-        <div class="max-w-3xl reveal">
-          <h2 id="contact-intro-heading" class="heading-section text-balance">Not sure what you need? That is exactly where we can help.</h2>
-          <p class="mt-6 text-lead text-muted">You may already know that you need a website, app, platform, automation system, or digital product.</p>
-          <p class="mt-6 text-lead">Or you may only know that something in your business needs to improve.</p>
-          <p class="mt-6 text-lead text-muted">Either way, the first step is clarity.</p>
-          <p class="mt-6 text-lead text-muted">At DSYNZ, we begin by understanding your business, your goals, your current challenges, and the kind of digital solution that can create real value.</p>
-          <blockquote class="positioning-highlight mt-8">
-            <p>You do not need to have everything figured out before contacting us.</p>
-          </blockquote>
-        </div>
-      </div>
-    </section>
-
     <section id="contact-form-section" class="section-editorial bg-elevated contact-main" aria-labelledby="contact-form-heading" data-section>
       <div class="container-wide">
         <div class="contact-layout reveal">
@@ -255,12 +263,18 @@ export function renderContactPage() {
       </div>
     </section>
 
-    <section id="contact-faq" class="section-editorial" aria-labelledby="contact-faq-heading" data-section>
+    <section class="section-editorial contact-intro" aria-labelledby="contact-intro-heading" data-section>
       <div class="container-wide">
         <div class="max-w-3xl reveal">
-          <h2 id="contact-faq-heading" class="heading-section text-balance">Common questions before we start.</h2>
+          <h2 id="contact-intro-heading" class="heading-section text-balance">Not sure what you need? That is exactly where we can help.</h2>
+          <p class="mt-6 text-lead text-muted">You may already know that you need a website, app, platform, automation system, or digital product.</p>
+          <p class="mt-6 text-lead">Or you may only know that something in your business needs to improve.</p>
+          <p class="mt-6 text-lead text-muted">Either way, the first step is clarity.</p>
+          <p class="mt-6 text-lead text-muted">At DSYNZ, we begin by understanding your business, your goals, your current challenges, and the kind of digital solution that can create real value.</p>
+          <blockquote class="positioning-highlight mt-8">
+            <p>You do not need to have everything figured out before contacting us.</p>
+          </blockquote>
         </div>
-        <div class="contact-faq-list mt-12 reveal">${renderContactFAQ()}</div>
       </div>
     </section>
   `;

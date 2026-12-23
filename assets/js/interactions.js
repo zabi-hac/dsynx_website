@@ -2,6 +2,12 @@
  * DSYNZ — Interactive section behaviors
  */
 
+const SERVICE_AUTO_INTERVAL_MS = 5000;
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export function initFAQ() {
   document.querySelectorAll('[data-faq-item]').forEach((item) => {
     const trigger = item.querySelector('.faq-trigger');
@@ -23,11 +29,20 @@ export function initServiceStage() {
   const stage = document.querySelector('[data-service-stage]');
   if (!stage) return;
 
-  const panels = stage.querySelectorAll('[data-service-panel]');
-  const items = stage.querySelectorAll('[data-service-index]');
+  const panels = [...stage.querySelectorAll('[data-service-panel]')];
+  const items = [...stage.querySelectorAll('[data-service-index]')];
   if (!items.length || !panels.length) return;
 
-  const showPanel = (index) => {
+  let activeIndex = 0;
+  let autoIndex = 1;
+  let autoTimer = null;
+  let pointerInside = false;
+  let inView = false;
+
+  const showPanel = (index, { fromAuto = false } = {}) => {
+    if (index < 0 || index >= items.length) return;
+    activeIndex = index;
+
     panels.forEach((panel) => {
       const active = parseInt(panel.dataset.servicePanel, 10) === index;
       panel.classList.toggle('is-active', active);
@@ -38,11 +53,73 @@ export function initServiceStage() {
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-expanded', String(active));
     });
+
+    if (!fromAuto) {
+      autoIndex = (index + 1) % items.length;
+    }
+  };
+
+  const stopAuto = () => {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  };
+
+  const startAuto = () => {
+    if (prefersReducedMotion() || pointerInside || !inView) return;
+    stopAuto();
+    autoTimer = setInterval(() => {
+      showPanel(autoIndex, { fromAuto: true });
+      autoIndex = (autoIndex + 1) % items.length;
+    }, SERVICE_AUTO_INTERVAL_MS);
   };
 
   items.forEach((btn) => {
-    btn.addEventListener('click', () => showPanel(parseInt(btn.dataset.serviceIndex, 10)));
+    const index = parseInt(btn.dataset.serviceIndex, 10);
+    const onSelect = () => {
+      stopAuto();
+      showPanel(index);
+    };
+    btn.addEventListener('mouseenter', onSelect);
+    btn.addEventListener('focus', onSelect);
   });
+
+  stage.addEventListener('mouseenter', () => {
+    pointerInside = true;
+    stopAuto();
+  });
+
+  stage.addEventListener('mouseleave', () => {
+    pointerInside = false;
+    autoIndex = (activeIndex + 1) % items.length;
+    startAuto();
+  });
+
+  stage.addEventListener('focusin', () => stopAuto());
+  stage.addEventListener('focusout', (event) => {
+    if (!stage.contains(event.relatedTarget)) {
+      autoIndex = (activeIndex + 1) % items.length;
+      startAuto();
+    }
+  });
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          inView = entry.isIntersecting;
+          if (inView) startAuto();
+          else stopAuto();
+        });
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(stage);
+  } else {
+    inView = true;
+    startAuto();
+  }
 
   showPanel(0);
 }
