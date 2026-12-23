@@ -145,16 +145,20 @@ function setGridContent(html) {
   return grid;
 }
 
+function getInsightsListingControls() {
+  return document.getElementById('insights-listing-controls');
+}
+
 function ensureFilterStatus() {
-  const grid = document.querySelector('.insight-featured-grid');
-  if (!grid) return null;
+  const mount = getInsightsListingControls();
+  if (!mount) return null;
   let status = document.getElementById('insights-filter-status');
   if (status) return status;
   status = document.createElement('p');
   status.id = 'insights-filter-status';
   status.className = 'insight-filter-status';
   status.hidden = true;
-  grid.insertAdjacentElement('beforebegin', status);
+  mount.appendChild(status);
   return status;
 }
 
@@ -251,11 +255,11 @@ function renderInsightTagPanelOptions() {
 }
 
 function ensureInsightsListingToolbar() {
-  const grid = document.querySelector('.insight-featured-grid');
-  if (!grid || document.querySelector('[data-insights-toolbar]')) return;
+  const mount = getInsightsListingControls();
+  if (!mount || mount.querySelector('[data-insights-toolbar]')) return;
 
   const toolbar = document.createElement('div');
-  toolbar.className = 'insights-listing-toolbar mt-10 reveal';
+  toolbar.className = 'insights-listing-toolbar reveal';
   toolbar.dataset.insightsToolbar = '';
   toolbar.innerHTML = `
     <label class="insights-search-field">
@@ -291,7 +295,7 @@ function ensureInsightsListingToolbar() {
       </div>
     </div>
   `;
-  grid.insertAdjacentElement('beforebegin', toolbar);
+  mount.prepend(toolbar);
 
   const search = toolbar.querySelector('[data-insights-search]');
   search?.addEventListener('input', () => {
@@ -394,7 +398,8 @@ export function renderInsightsPage() {
           <h2 id="insights-featured-heading" class="heading-section text-balance">DSYNZ Insights</h2>
           <p class="mt-6 text-lead text-muted">Short, practical reads on how growing businesses can use technology more effectively.</p>
         </div>
-        <div class="insight-featured-grid mt-10 reveal" role="list">${featuredCards}</div>
+        <div id="insights-listing-controls" class="insights-listing-controls" aria-label="Search and filter insights"></div>
+        <div class="insight-featured-grid mt-8 reveal" role="list">${featuredCards}</div>
       </div>
     </section>
 

@@ -6812,6 +6812,8 @@
   }
 
   .insight-featured-grid {
+    position: relative;
+    z-index: 1;
     display: grid;
     gap: 1.25rem;
     grid-template-columns: 1fr;
@@ -8227,10 +8229,16 @@ html.phone-choice-open {
 }
 
 .insight-filter-status {
-  margin: 1rem 0 0;
+  margin: 0.75rem 0 0;
   font-size: 0.9rem;
   line-height: 1.5;
   color: var(--color-text-muted);
+}
+
+.insights-listing-controls {
+  position: relative;
+  z-index: 30;
+  margin-top: 2.5rem;
 }
 
 .insights-listing-toolbar {
@@ -8240,12 +8248,13 @@ html.phone-choice-open {
   gap: 1rem;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .insights-listing-toolbar {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 1.5rem;
+    gap: 1rem 1.5rem;
   }
 }
 
@@ -8269,9 +8278,10 @@ html.phone-choice-open {
 
 .insights-tag-panel {
   position: absolute;
-  z-index: 40;
+  z-index: 100;
   top: calc(100% + 0.5rem);
   right: 0;
+  left: auto;
   width: min(100vw - 2rem, 42rem);
   padding: 1.1rem 1.25rem 1.25rem;
   border: 1px solid var(--color-border);
