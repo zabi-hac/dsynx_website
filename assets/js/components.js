@@ -3,7 +3,7 @@
  * Injects shared navigation, footer, CTA, newsletter, and contact form blocks.
  */
 
-import { BRAND, BRAND_ASSETS, BRAND_SOCIAL, HOME_SERVICES } from './brand.js';
+import { BRAND, BRAND_ASSETS, BRAND_SOCIAL, BRAND_SOCIAL_ICONS, HOME_SERVICES } from './brand.js';
 
 const PORTAL_LOGIN_URL = 'https://portal.dsynz.com/';
 
@@ -198,11 +198,11 @@ export function renderFooter() {
                   )
                   .join('')}
               </ul>
-              <div class="mt-6 flex flex-wrap gap-4">
-                ${BRAND_SOCIAL.map(
-                  (item) =>
-                    `<a href="${item.href}" class="text-sm text-muted hover:text-brand" target="_blank" rel="noopener noreferrer">${item.label}</a>`
-                ).join('')}
+              <div class="mt-6 flex flex-wrap gap-3" role="list" aria-label="Social media">
+                ${BRAND_SOCIAL.map((item) => {
+                  const icon = BRAND_SOCIAL_ICONS[item.key] || '';
+                  return `<a href="${item.href}" role="listitem" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border)] text-muted transition-colors hover:border-brand hover:text-brand [&_svg]:h-[1.125rem] [&_svg]:w-[1.125rem]" target="_blank" rel="noopener noreferrer" aria-label="${item.label}">${icon}</a>`;
+                }).join('')}
               </div>
             </div>
           </div>
