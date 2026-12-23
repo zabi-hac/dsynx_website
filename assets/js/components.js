@@ -168,7 +168,7 @@ export function renderFooter() {
             ${renderLogo(false)}
             <p class="mt-4 max-w-sm text-sm text-muted">${SITE.descriptor}</p>
             <p class="mt-2 font-display text-lg text-brand">${SITE.tagline}</p>
-            ${renderNewsletter({ compact: true })}
+            ${renderNewsletter({ variant: 'footer', compact: true })}
           </div>
           <div class="grid gap-8 sm:grid-cols-2 lg:col-span-5 lg:col-start-6 lg:grid-cols-3">
             <div>
@@ -254,16 +254,29 @@ export function renderCTA({
   `;
 }
 
-export function renderNewsletter({ compact = false } = {}) {
-  const id = compact ? 'footer-newsletter' : 'newsletter-form';
-  const nameId = compact ? 'footer-subscribe-name' : 'newsletter-subscribe-name';
-  const waId = compact ? 'footer-subscribe-whatsapp' : 'newsletter-subscribe-whatsapp';
-  const emailId = compact ? 'footer-subscribe-email' : 'newsletter-subscribe-email';
+export function renderNewsletter({
+  compact = false,
+  formId,
+  fieldPrefix,
+  variant = compact ? 'footer' : 'standalone',
+} = {}) {
+  const id = formId ?? (compact ? 'footer-newsletter' : 'newsletter-form');
+  const prefix = fieldPrefix ?? (compact ? 'footer-subscribe' : 'newsletter-subscribe');
+  const nameId = `${prefix}-name`;
+  const waId = `${prefix}-whatsapp`;
+  const emailId = `${prefix}-email`;
+  const layoutClass =
+    variant === 'footer'
+      ? 'mt-6 max-w-sm'
+      : variant === 'section'
+        ? 'mx-auto max-w-md insight-newsletter-form mt-8'
+        : 'mx-auto max-w-md';
+  const showIntro = variant === 'standalone';
   return `
-    <form id="${id}" class="newsletter-form insight-subscribe-form ${compact ? 'mt-6 max-w-sm' : 'mx-auto max-w-md'}" novalidate aria-label="Insights subscription">
-      ${compact ? '' : '<p class="eyebrow mb-2">Stay ahead</p>'}
-      ${compact ? '' : '<h3 class="text-lg font-semibold text-[var(--color-text)]">Insights for growth leaders</h3><p class="mt-2 text-sm text-muted">Strategy, technology, and design — delivered monthly.</p>'}
-      <div class="mt-4 flex flex-col gap-2">
+    <form id="${id}" class="newsletter-form insight-subscribe-form ${layoutClass}" novalidate aria-label="Insights subscription">
+      ${showIntro ? '<p class="eyebrow mb-2">Stay ahead</p>' : ''}
+      ${showIntro ? '<h3 class="text-lg font-semibold text-[var(--color-text)]">Insights for growth leaders</h3><p class="mt-2 text-sm text-muted">Strategy, technology, and design — delivered monthly.</p>' : ''}
+      <div class="${showIntro ? 'mt-4' : 'mt-0'} flex flex-col gap-2">
         <label for="${nameId}" class="sr-only">Name (optional)</label>
         <input type="text" id="${nameId}" name="name" autocomplete="name" placeholder="Name (optional)" class="input-field w-full" />
         <label for="${waId}" class="sr-only">WhatsApp</label>

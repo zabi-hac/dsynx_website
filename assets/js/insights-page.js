@@ -1,7 +1,7 @@
 /**
  * DSYNZ — Insights page (blog.html)
  */
-import { svgIcon } from './components.js';
+import { renderNewsletter, svgIcon } from './components.js';
 import { fetchPublishedPosts } from './blog-api.js';
 import {
   INSIGHT_CATEGORIES,
@@ -407,14 +407,11 @@ export function renderInsightsPage() {
       <div class="container-narrow text-center reveal">
         <h2 id="insights-newsletter-heading" class="heading-section text-balance">Get practical digital growth insights.</h2>
         <p class="mt-4 text-lead text-muted">Occasional thoughts on strategy, technology, digital products, AI, automation, and purposeful business growth.</p>
-        <form id="insights-newsletter-form" class="newsletter-form insight-newsletter-form mx-auto max-w-md mt-8" novalidate aria-label="Newsletter signup">
-          <div class="flex flex-col gap-3 sm:flex-row">
-            <label for="insights-newsletter-email" class="sr-only">Email</label>
-            <input type="email" id="insights-newsletter-email" name="email" required autocomplete="email" placeholder="Enter your email" class="input-field flex-1" aria-describedby="insights-newsletter-form-status" />
-            <button type="submit" class="btn-primary">Subscribe</button>
-          </div>
-          <p id="insights-newsletter-form-status" class="mt-2 text-xs text-muted" role="status" aria-live="polite"></p>
-        </form>
+        ${renderNewsletter({
+          formId: 'insights-newsletter-form',
+          fieldPrefix: 'insights-newsletter',
+          variant: 'section',
+        })}
       </div>
     </section>
 

@@ -1,6 +1,7 @@
 /**
  * DSYNZ Form handlers — contact & newsletter submission
  */
+import { renderNewsletter } from './components.js';
 import { SITE_FORMS, SITE_PORTAL } from './site-config.js';
 
 const WHATSAPP_SUBSCRIBE_URL = 'https://wa.me/919778268258?text=Subscribe%20me%20to%20DSYNZ%20Insights.';
@@ -58,10 +59,25 @@ async function postForm(endpoint, payload) {
   }
 
   if (!response.ok) {
-    throw new Error(data.message || 'Unable to send your message right now.');
+    const validationMessage =
+      data.errors && typeof data.errors === 'object'
+        ? Object.values(data.errors).flat().filter(Boolean)[0]
+        : null;
+    throw new Error(validationMessage || data.message || 'Unable to send your message right now.');
   }
 
   return data;
+}
+
+function upgradeLegacyNewsletterForms() {
+  const insightsForm = document.getElementById('insights-newsletter-form');
+  if (insightsForm && !insightsForm.querySelector('input[name="whatsapp"]')) {
+    insightsForm.outerHTML = renderNewsletter({
+      formId: 'insights-newsletter-form',
+      fieldPrefix: 'insights-newsletter',
+      variant: 'section',
+    });
+  }
 }
 
 function initNewsletterForms() {
@@ -176,6 +192,7 @@ function initContactForm() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  upgradeLegacyNewsletterForms();
   initNewsletterForms();
   initContactForm();
 });
